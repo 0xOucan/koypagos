@@ -21,6 +21,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 - Punto de venta sin internet en navegador y Android (emulador): productos, cobro en efectivo, cambio, existencias.
 - Clave de la cuenta en Android Keystore; sobrevive a reinicios.
 - **Cobro CoDi real desde la tablet Android:** el 14 de diciembre de 2026 la app generó un QR de $0.01 con el servidor público y la API de Pey. Se pagó con CoDi, el servidor lo confirmó 8 segundos después y la tablet mostró "Pago CoDi confirmado". La confirmación llegó al consultar a Pey, no por webhook.
+- **Contacto pagado con dinero real:** el mismo día, desde la tablet, se pagó $0.01 por el contacto del anuncio de prueba. El vendedor automático lo entregó cifrado 7 segundos después, la tablet lo abrió, se publicó una opinión, y los dos hechos quedaron en Base Sepolia ([contacto](https://sepolia.basescan.org/tx/0x1c8fbee8bdd4af646206d3bcc4817d6652cea8dd16dba0574069fb397aed4c9d), [opinión](https://sepolia.basescan.org/tx/0x8ba0cca9494ed8a6bf5878b64b75506e710d1d5f03cb1efb4499619ab9ce6253)). La cuenta de la tablet ya estaba activada por el operador: falta probar con dinero real el pago de activación de una cuenta nueva.
 - Recuperación del cobro si se cierra la app (probada en modo demo).
 - Mercado, ofertas, contacto cifrado, reputación.
 - Reputación y respaldos anónimos escritos en Base Sepolia.
@@ -31,7 +32,6 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 - **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. La app de Santander leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real.** Mientras, el servidor consulta a Pey cada 10 segundos durante los primeros minutos.
 - **Accesibilidad:** pasa la revisión automática. Falta probar con TalkBack y con personas mayores.
-- **Contacto pagado con dinero real:** el anuncio de prueba está publicado y su vendedor automático está en línea, pero nadie ha completado aún ese flujo con un pago real. En modo demo pasa completo.
 - **Servidores:** en línea desde el 13 de diciembre de 2026 y con **cobros reales de $0.01 como máximo** desde el 14. Solo cobran las cuentas de koy., hacia la cuenta de pruebas que publica Pey. Con HTTPS, cortafuegos y WireGuard entre los dos. Falta probar `backup.sh` y una restauración.
 - **Reportes del mercado:** se guardan, pero no hay panel para atenderlos.
 

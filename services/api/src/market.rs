@@ -72,6 +72,7 @@ pub async fn create(State(app): State<App>, Session(account): Session, Json(r): 
     if !CATEGORIES.contains(&r.category.as_str()) { return Err(ApiError::bad("Categoría inválida")); }
     if !(0..=100_000_000).contains(&r.price_centavos) || !(0..=50_000).contains(&r.contact_price_centavos) { return Err(ApiError::bad("Precio fuera de rango (contacto: máximo $500)")); }
     // Paid contact goes straight to the seller's own bank account.
+    if let Some(max) = app.cfg.trial_limit_centavos.filter(|max| r.contact_price_centavos > *max) { return Err(ApiError::bad(format!("En esta prueba el contacto cuesta ${} como máximo", koy_core::money::centavos_to_pesos(max)))); }
     if r.contact_price_centavos > 0 { crate::merchants::receiving(&app, &account).await?; }
     let id = util::id("lst");
     sqlx::query("INSERT INTO listings (id,account_id,kind,title,description,category,condition,price_centavos,area,contact_price_centavos,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)")

@@ -23,13 +23,13 @@ koy. solo cuenta un contacto cuando el pago está confirmado **y** el vendedor y
 | Los primeros 100 | Gratis |
 | Todos los demás | $0.05 fijos |
 
-Una vecina que recibe 30 contactos al mes paga $1.50. Un negocio con 1,000 al mes paga $50. La tarifa no depende del precio que ponga el vendedor ni de lo que venda.
+Ya sin los gratuitos, una vecina que recibe 30 contactos al mes paga $1.50 y un negocio con 1,000 paga $50. La tarifa no depende del precio que ponga el vendedor ni de lo que venda.
 
 Una sola tarifa se explica en una frase y no premia abrir otra cuenta para volver a un tramo barato. Los 100 gratis cuestan como mucho $5 por vendedor y se cuentan por cuenta bancaria registrada, no por perfil.
 
 ## Por qué no se cobra en el mismo QR
 
-Un QR de CoDi paga a una sola cuenta. Para partirlo, koy. tendría que recibir el dinero y repartirlo: dejaría de ser cierto que no lo tocamos, y las condiciones de la API de Pey prohíben las cuentas concentradoras (cláusula 5.4). Pedir dos QR por dos centavos espantaría a cualquiera.
+Un QR de CoDi paga a una sola cuenta. Para partirlo, koy. tendría que recibir el dinero y repartirlo: dejaría de ser cierto que no lo tocamos, y las condiciones de la API de Pey prohíben las cuentas concentradoras (cláusula 5.4). Pedir dos QR por unos centavos espantaría a cualquiera.
 
 Por eso el vendedor compra contactos por adelantado: **un solo cobro CoDi de $10 a la cuenta de koy. cubre 200**. Es el pago de un servicio: no es dinero guardado, no se transfiere ni se retira.
 

@@ -867,6 +867,11 @@ export interface components {
             identityVerification: boolean;
             /** @description "live" or "demo" */
             paymentMode: string;
+            /**
+             * Format: int64
+             * @description Set during a public trial with real money: highest charge allowed, and merchant registration is closed
+             */
+            trialLimitCentavos?: number | null;
         };
         Report: {
             reason: string;

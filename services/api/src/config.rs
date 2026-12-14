@@ -11,6 +11,9 @@ pub struct Config {
     /// KOY account ids owned by the operator. Only these may collect into the
     /// operator's bank account; everyone else must register their own CLABE.
     pub operator_accounts: Vec<String>,
+    /// Public trial with real money: no charge above this amount, and only
+    /// operator accounts may collect. None = no limit.
+    pub trial_limit_centavos: Option<i64>,
     pub enrollment_centavos: i64,
     pub issuer_secret: Vec<u8>,
     pub attester: Option<Attester>,
@@ -56,6 +59,11 @@ impl Config {
             provider,
             operator_recipient: var("PEY_BANK_ACCOUNT_ID"),
             operator_accounts: var("OPERATOR_ACCOUNTS").map(|s| s.split(',').map(|x| x.trim().to_owned()).collect()).unwrap_or_default(),
+            trial_limit_centavos: match var("TRIAL_LIMIT_CENTAVOS") {
+                None => None,
+                // A typo must not silently lift the limit.
+                Some(s) => Some(s.parse().ok().filter(|c| *c > 0).ok_or("TRIAL_LIMIT_CENTAVOS must be a positive integer")?),
+            },
             enrollment_centavos: var("ENROLLMENT_CENTAVOS").and_then(|s| s.parse().ok()).filter(|c| *c > 0).unwrap_or(1),
             issuer_secret,
             attester,

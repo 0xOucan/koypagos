@@ -2656,6 +2656,14 @@
           "paymentMode": {
             "type": "string",
             "description": "\"live\" or \"demo\""
+          },
+          "trialLimitCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Set during a public trial with real money: highest charge allowed, and merchant registration is closed"
           }
         }
       },

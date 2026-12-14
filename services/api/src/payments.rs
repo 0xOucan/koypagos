@@ -54,6 +54,9 @@ pub const MAX_CODI: i64 = 800_000;
 /// Writes the intent before any network call. Returns false if the key was used.
 pub async fn insert(db: &mut PgConnection, app: &App, d: &Draft<'_>) -> ApiResult<(Payment, bool)> {
     if !(1..=MAX_CODI).contains(&d.amount) { return Err(ApiError::bad("CoDi acepta montos de $0.01 a $8,000.00")); }
+    if let Some(max) = app.cfg.trial_limit_centavos.filter(|max| d.amount > *max) {
+        return Err(ApiError::new(StatusCode::BAD_REQUEST, "trial_limit", format!("Esta es una prueba con dinero real: cada cobro CoDi es de ${} como máximo", koy_core::money::centavos_to_pesos(max))));
+    }
     if !(360..=86400).contains(&d.expires_in) { return Err(ApiError::bad("La vigencia debe ser de 6 minutos a 24 horas")); }
     if d.idempotency_key.is_empty() || d.idempotency_key.len() > 100 { return Err(ApiError::bad("Falta Idempotency-Key")); }
     let recipient = match d.merchant { Some(m) if !m.uses_operator_account => m.recipient_id.clone(), _ => app.cfg.operator_recipient.clone() };
@@ -85,7 +88,7 @@ pub async fn issue(app: &App, p: Payment) -> ApiResult<Payment> {
     }).await;
     let q = match res {
         Ok(c) => sqlx::query_as("UPDATE payments SET status=CASE WHEN status='CREATED' THEN 'PENDING' ELSE status END, provider_charge_id=$2, qr_string=$3, next_check_at=$4 WHERE id=$1 RETURNING *")
-            .bind(&p.id).bind(c.id).bind(c.qr_string).bind(util::now() + 20),
+            .bind(&p.id).bind(c.id).bind(c.qr_string).bind(util::now() + 10),
         Err(e) => {
             tracing::warn!(payment = p.id, ?e, "charge not created");
             let reason = match e { ProviderError::Rejected(m) => format!("provider_rejected: {m}"), ProviderError::Unknown(_) => "provider_unreachable".into() };
@@ -176,7 +179,8 @@ pub async fn reconcile(app: &App, p: &Payment) -> ApiResult<()> {
     let now = util::now();
     // Only expire after the provider confirmed there is no settlement.
     let expired = reachable && now > p.expires_at + 30;
-    let next = if now <= p.expires_at { now + (15 << p.checks.min(4)) } else { now + (300i64 << p.checks.min(8)) };
+    // Someone is usually waiting at the counter for the first two minutes.
+    let next = if now <= p.expires_at { now + if p.checks < 12 { 10 } else { 15 << (p.checks - 12).min(4) } } else { now + (300i64 << p.checks.min(8)) };
     let next = (next < p.expires_at + 3 * 86400).then_some(next);
     sqlx::query("UPDATE payments SET checks=checks+1, next_check_at=$2, status=CASE WHEN status='PENDING' AND $3 THEN 'EXPIRED' ELSE status END WHERE id=$1 AND status IN ('PENDING','EXPIRED','RECONCILIATION_REQUIRED')")
         .bind(&p.id).bind(next).bind(expired).execute(&app.db).await?;

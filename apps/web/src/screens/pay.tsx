@@ -1,11 +1,11 @@
 import { Banknote, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, withAccount } from "../lib/account";
+import { api, serverConfig, withAccount } from "../lib/account";
 import { clock, money, now, parseMoney, plainMoney, uid } from "../lib/format";
 import { pos, type Sale, type SaleItem } from "../lib/pos";
 import { celebrate } from "../lib/settings";
 import { refreshSale } from "../lib/settle";
-import { Button, Field, Note, PeyMark, QrImage, Sheet, useAction } from "../ui";
+import { Button, Field, Note, PeyMark, QrImage, Sheet, useAction, useLoad } from "../ui";
 import type { Checkout, Payment } from "@koy/sdk";
 
 /** Cash or CoDi for a set of items. */
@@ -100,6 +100,7 @@ type Charge = Pick<Checkout, "status" | "mode" | "qrString" | "amountCentavos" |
 /** Shared by the shop's screen and the public payment page. */
 export function ChargeView({ p, retry, token }: { p: Charge; retry?: React.ReactNode; token?: string }) {
   const { busy, error, run } = useAction();
+  const { data: config } = useLoad(serverConfig);
   const problem = problems[p.status];
   const demoToken = token ?? p.checkoutToken;
   if (problem) return <Note tone={p.status === "RECONCILIATION_REQUIRED" ? "warn" : "error"} title="El cobro no se completó" action={p.status !== "RECONCILIATION_REQUIRED" && retry}>{problem}</Note>;
@@ -107,6 +108,7 @@ export function ChargeView({ p, retry, token }: { p: Charge; retry?: React.React
     {p.qrString && <QrImage value={p.qrString} label={`Código QR para pagar ${money(p.amountCentavos)}`} />}
     <p className="text-center font-brand text-4xl font-extrabold tabular-nums">{money(p.amountCentavos)}</p>
     <Note tone="wait" title="Esperando el pago">{p.mode === "demo" ? "Este QR es de demostración. Ningún banco puede leerlo." : "Abre la app de tu banco, entra a CoDi y escanea el código."} Vence: {clock(p.expiresAt)}</Note>
+    {config?.trialLimitCentavos != null && <Note tone="warn" title="Es dinero real">El pago va a la cuenta de pruebas que Pey publica para este fin. No se devuelve.</Note>}
     {p.mode === "demo" && demoToken && <Button kind="secondary" busy={busy} onClick={() => run(() => api().checkout.simulate(demoToken))}>Simular pago (DEMO)</Button>}
     {error && <Note tone="error">{error}</Note>}
     <PeyMark />

@@ -2,7 +2,7 @@ import { Boxes, CalendarCheck, HandCoins, MapPin, MessageCircle, Receipt, Settin
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Checkout, KeyUsage, Merchant } from "@koy/sdk";
-import { account, api, hasAccount, master, restore, serverUrl, setServer, withAccount } from "../lib/account";
+import { account, api, hasAccount, master, restore, serverConfig, serverUrl, setServer, withAccount } from "../lib/account";
 import { date, money, startOfDay } from "../lib/format";
 import { native, pos } from "../lib/pos";
 import { useSettings } from "../lib/settings";
@@ -80,6 +80,7 @@ function Receiving() {
     return withAccount((c) => c.merchants.me()).catch((e) => { if (e.status === 404) return null; throw e; });
   });
   const [open, setOpen] = useState(false);
+  const { data: config } = useLoad(serverConfig);
   const [f, setF] = useState({ name: "", clabe: "", isBusiness: false, acceptsTerms: false });
   const a = useAction();
   const state = data && bank[data.recipientStatus];
@@ -88,7 +89,8 @@ function Receiving() {
       <h2 className="text-xl">Cobrar con CoDi</h2>
       {error && <Note tone="error">No hay conexión con el servidor de KOY.</Note>}
       {state && <Note tone={state[0]} title={state[1]}>{data.name}{data.clabeLast4 && `, cuenta terminada en ${data.clabeLast4}`}. {state[2]}{data.mode === "demo" && " Modo DEMO: no mueve dinero."}</Note>}
-      {data !== undefined && (!data || data.recipientStatus === "ERROR") && <><p>Registra tu cuenta bancaria para recibir pagos con QR. KOY no cobra comisión ni toca tu dinero.</p><Button onClick={() => setOpen(true)}>Registrar mi cuenta</Button></>}
+      {!data && config?.trialLimitCentavos != null && <p>Estamos en prueba: por ahora solo cobran con CoDi las cuentas de koy. Puedes vender en efectivo.</p>}
+      {data !== undefined && config && config.trialLimitCentavos == null && (!data || data.recipientStatus === "ERROR") && <><p>Registra tu cuenta bancaria para recibir pagos con QR. KOY no cobra comisión ni toca tu dinero.</p><Button onClick={() => setOpen(true)}>Registrar mi cuenta</Button></>}
       {open && (
         <Sheet title="Registrar mi cuenta" onClose={() => setOpen(false)}>
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void a.run(async () => { await withAccount((c) => c.merchants.create({ ...f, clabe: f.clabe.replace(/\s/g, "") || null })); setOpen(false); await reload(); }); }}>

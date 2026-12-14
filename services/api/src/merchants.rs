@@ -54,6 +54,7 @@ pub async fn create(State(app): State<App>, Session(account): Session, Json(r): 
         if m.mode == mode && m.recipient_status != "ERROR" { return Err(ApiError::conflict("Ya registraste una cuenta para cobrar")); }
     }
     let operator = mode == "live" && r.clabe.is_none() && app.cfg.operator_accounts.contains(&account);
+    if !operator && app.cfg.trial_limit_centavos.is_some() { return Err(ApiError::new(StatusCode::FORBIDDEN, "registration_closed", "Por ahora solo cobran las cuentas de prueba de koy.")); }
     let (recipient, last4) = if operator {
         (crate::provider::Recipient { id: String::new(), status: "ACTIVE".into(), error: None }, None)
     } else {

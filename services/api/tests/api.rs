@@ -27,13 +27,15 @@ async fn db() -> PgPool {
     db
 }
 async fn start(live: bool) -> T { start_with(live, None).await }
-async fn start_with(live: bool, attester: Option<koy_api::attest::Attester>) -> T {
+async fn start_with(live: bool, attester: Option<koy_api::attest::Attester>) -> T { start_cfg(live, attester, |_| {}).await }
+async fn start_cfg(live: bool, attester: Option<koy_api::attest::Attester>, tweak: impl FnOnce(&mut Config)) -> T {
     let pey = MockServer::start().await;
     let provider = if live { Provider::pey(pey.uri(), "pey_key".into(), WH).unwrap() } else { Provider::demo() };
-    let cfg = Config {
-        bind: String::new(), database_url: String::new(), provider, operator_recipient: None, operator_accounts: vec![], enrollment_centavos: 1,
+    let mut cfg = Config {
+        bind: String::new(), database_url: String::new(), provider, operator_recipient: None, operator_accounts: vec![], trial_limit_centavos: None, enrollment_centavos: 1,
         issuer_secret: vec![7; 32], attester, relayer: None, trust_proxy: false,
     };
+    tweak(&mut cfg);
     let app = App::new(db().await, Arc::new(cfg));
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}/v1", l.local_addr().unwrap());
@@ -235,6 +237,28 @@ async fn pending_bank_accounts_cannot_charge_and_clabe_is_not_stored() {
     assert_eq!(t.get("/merchants/me", &u).await["recipientStatus"], "ACTIVE");
     let (row,): (String,) = sqlx::query_as("SELECT merchants::text FROM merchants").fetch_one(&t.app.db).await.unwrap();
     assert!(!row.contains(CLABE));
+}
+
+#[tokio::test]
+async fn trial_caps_charges_and_closes_registration() {
+    // User 1's id is derived from its key, so it is known before it signs in.
+    let operator = auth::account_id(SigningKey::from_bytes(&[1; 32]).verifying_key().as_bytes());
+    let t = start_cfg(true, None, |c| { c.trial_limit_centavos = Some(1); c.operator_accounts = vec![operator]; c.operator_recipient = Some("test_acct".into()); }).await;
+    let (_, c) = t.call(Method::GET, "/config", "", Value::Null).await;
+    assert_eq!(c["trialLimitCentavos"], 1);
+    let other = t.user(2).await;
+    let (s, e) = t.call(Method::POST, "/merchants", &other.token, json!({ "name": "Otra tienda", "clabe": CLABE, "acceptsTerms": true })).await;
+    assert_eq!((s.as_u16(), e["error"]["code"].as_str()), (403, Some("registration_closed")), "{e}");
+    let u = t.user(1).await;
+    // Even the operator cannot point charges at another bank account.
+    assert_eq!(t.call(Method::POST, "/merchants", &u.token, json!({ "name": "koy.", "clabe": CLABE, "acceptsTerms": true })).await.0, 403);
+    t.post("/merchants", &u, json!({ "name": "koy.", "clabe": null, "acceptsTerms": true })).await;
+    assert_eq!(t.call(Method::POST, "/payments", &u.token, json!({ "amountCentavos": 2, "concept": "Venta" })).await.0, 400);
+    Mock::given(method("POST")).and(path("/codi/qr")).and(body_partial_json(json!({ "bankAccountId": "test_acct" }))).respond_with(ResponseTemplate::new(201).set_body_json(json!({ "id": "qr1", "qrString": "QR" }))).mount(&t.pey).await;
+    let p = t.charge(&u, 1).await;
+    assert_eq!(p["status"], "PENDING");
+    assert_eq!(t.webhook(&paid("qr1", "tx1", json!(0.01), json!("test_acct")), WH, util::now()).await, 204);
+    assert_eq!(t.status(&u, &p).await["status"], "PAID");
 }
 
 #[tokio::test]

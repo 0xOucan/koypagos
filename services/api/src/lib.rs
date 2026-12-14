@@ -56,10 +56,12 @@ impl Modify for Bearer {
 #[serde(rename_all = "camelCase")]
 pub struct PublicConfig { /// "live" or "demo"
     #[schema(value_type = String)] pub payment_mode: &'static str, pub enrollment_centavos: i64, /// Always false in v0.1: no CURP provider is contracted
-    pub identity_verification: bool, pub attestations_onchain: bool, #[schema(value_type = Vec<String>)] pub categories: [&'static str; 10] }
+    pub identity_verification: bool, pub attestations_onchain: bool, #[schema(value_type = Vec<String>)] pub categories: [&'static str; 10],
+    /// Set during a public trial with real money: highest charge allowed, and merchant registration is closed
+    pub trial_limit_centavos: Option<i64> }
 #[utoipa::path(get, path = "/config", tag = "system", responses((status = 200, body = PublicConfig)))]
 async fn public_config(State(app): State<App>) -> Json<PublicConfig> {
-    Json(PublicConfig { payment_mode: app.cfg.provider.mode(), enrollment_centavos: app.cfg.enrollment_centavos, identity_verification: false, attestations_onchain: app.cfg.attester.is_some() && app.cfg.relayer.is_some(), categories: market::CATEGORIES })
+    Json(PublicConfig { payment_mode: app.cfg.provider.mode(), enrollment_centavos: app.cfg.enrollment_centavos, identity_verification: false, attestations_onchain: app.cfg.attester.is_some() && app.cfg.relayer.is_some(), categories: market::CATEGORIES, trial_limit_centavos: app.cfg.trial_limit_centavos })
 }
 async fn readyz(State(app): State<App>) -> ApiResult<&'static str> { sqlx::query("SELECT 1").execute(&app.db).await?; Ok("ok") }
 
@@ -145,7 +147,7 @@ mod tests {
     use super::*;
     #[tokio::test]
     async fn openapi_operation_ids_are_unique() {
-        let cfg = Config { bind: String::new(), database_url: String::new(), provider: provider::Provider::demo(), operator_recipient: None, operator_accounts: vec![], enrollment_centavos: 1, issuer_secret: vec![0; 32], attester: None, relayer: None, trust_proxy: false };
+        let cfg = Config { bind: String::new(), database_url: String::new(), provider: provider::Provider::demo(), operator_recipient: None, operator_accounts: vec![], trial_limit_centavos: None, enrollment_centavos: 1, issuer_secret: vec![0; 32], attester: None, relayer: None, trust_proxy: false };
         let (_, api) = router(App::new(PgPool::connect_lazy("postgres://x/x").unwrap(), Arc::new(cfg)));
         let mut ids: Vec<_> = api.paths.paths.values().flat_map(|i| [&i.get, &i.post, &i.put, &i.patch, &i.delete]).flatten().filter_map(|o| o.operation_id.clone()).collect();
         let n = ids.len();

@@ -1,6 +1,9 @@
 //! End-to-end over HTTP with a real Postgres. Pey is a local mock that follows its
 //! published OpenAPI. Needs TEST_DATABASE_URL (see `make test`).
+use alloy::{primitives::{keccak256, U256}, sol_types::SolValue};
+use base64::Engine;
 use ed25519_dalek::{Signer, SigningKey};
+use koy_members_stark::words;
 use koy_api::{auth, config::Config, payments, provider::Provider, reveal, util, App};
 use reqwest::{Client, Method, StatusCode};
 use serde_json::{json, Value};
@@ -444,21 +447,51 @@ async fn offers_need_both_sides_and_market_needs_activation() {
 
 #[tokio::test]
 async fn one_membership_per_activated_account_and_endorsements_are_bound_to_a_place() {
-    let key = util::hex(&[3; 32]);
-    let a = |b: u8| format!("0x{}", util::hex(&[b; 20]).trim_start_matches("0x"));
-    let attester = koy_api::attest::Attester::new(&key, &a(1), Some(&a(2)), 84532).unwrap();
+    let key = koy_sign::Key::from_seeds(&[3; 48]).secret_hex();
+    let address = |b: u8| format!("0x{}", util::hex(&[b; 20]));
+    assert!(koy_api::attest::Attester::new(&util::hex(&[3; 32]), &address(1), None, 84532).is_err()); // an ECDSA key
+    let attester = koy_api::attest::Attester::new(&key, &address(1), Some(&address(2)), 84532).unwrap();
     let t = start_with(false, Some(attester)).await;
-    let (member, guest) = (t.activated(1).await, t.user(2).await);
-    assert_eq!(t.call(Method::POST, "/membership", &guest.token, json!({ "commitment": "5" })).await.0, 403);
-    for bad in ["0", "x", ""] { assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": bad })).await.0, 400); }
-    for _ in 0..2 { assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": "5" })).await.0, 204); }
-    assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": "6" })).await.0, 409);
+    let (member, other, guest) = (t.activated(1).await, t.activated(3).await, t.user(2).await);
+    let words = [words::commitment(&[1; 64]), words::commitment(&[2; 64])];
+    let dec = |w: &[u8; 32]| U256::from_be_bytes(*w).to_string();
+    let (mine, theirs) = (json!({ "commitment": dec(&words[0]) }), json!({ "commitment": dec(&words[1]) }));
+    assert_eq!(t.call(Method::POST, "/membership", &guest.token, mine.clone()).await.0, 403);
+    // The contract cannot insert a commitment outside the field: better to say so now.
+    for bad in ["0", "x", "", &U256::MAX.to_string()] { assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": bad })).await.0, 400); }
+    for _ in 0..2 { assert_eq!(t.call(Method::POST, "/membership", &member.token, mine.clone()).await.0, 204); }
+    assert_eq!(t.call(Method::POST, "/membership", &member.token, theirs.clone()).await.0, 409);
     // Not listed until the relayer reports it onchain.
     assert_eq!(t.get("/membership", &guest).await["members"], json!([]));
-    let proof = json!({ "merkleTreeDepth": 16, "merkleTreeRoot": "1", "nullifier": "2", "scope": "3", "points": vec!["1"; 8] });
-    assert_eq!(t.call(Method::POST, "/meet/points/nope/endorse", "", proof.clone()).await.0, 404);
-    let point = t.get("/meet/points", &guest).await[0]["id"].as_str().unwrap().to_owned();
-    assert_eq!(t.call(Method::POST, &format!("/meet/points/{point}/endorse"), "", proof).await.0, 400); // scope of another place
+    assert_eq!(t.call(Method::POST, "/membership", &other.token, theirs).await.0, 204);
+    sqlx::query("UPDATE members SET relay_status='CONFIRMED', block=CASE WHEN account_id=$1 THEN 1 ELSE 2 END").bind(&member.id).execute(&t.app.db).await.unwrap();
+    assert_eq!(t.get("/membership", &guest).await["members"], json!([dec(&words[0]), dec(&words[1])]));
+
+    let points = t.get("/meet/points", &guest).await;
+    let place = |i: usize| points[i]["id"].as_str().unwrap().to_owned();
+    let scope = |id: &str| words::scope(&keccak256((U256::from(84532), alloy::primitives::Address::repeat_byte(2), keccak256(format!("meet:{id}"))).abi_encode()).0);
+    let send = |id: String, body: Value| { let t = &t; async move { t.call(Method::POST, &format!("/meet/points/{id}/endorse"), "", body).await.0 } };
+    let body = |(root, nf, proof): &([u8; 32], [u8; 32], Vec<u8>)| json!({ "root": dec(root), "nullifier": dec(nf), "proof": base64::engine::general_purpose::STANDARD.encode(proof) });
+    // Made before the second member joined: the contract still takes that root.
+    let good = words::prove(&[1; 64], &words[..1], &scope(&place(0))).unwrap();
+    assert_eq!(send("nope".into(), body(&good)).await, 404);
+    assert_eq!(send(place(1), body(&good)).await, 400);
+    let mut altered = good.clone();
+    altered.2[50_000] ^= 1;
+    assert_eq!(send(place(0), body(&altered)).await, 400);
+    // A sound proof over a group of one's own.
+    let own = words::prove(&[9; 64], &[words::commitment(&[9; 64])], &scope(&place(0))).unwrap();
+    assert_eq!(send(place(0), body(&own)).await, 400);
+    assert_eq!(send(place(0), json!({ "root": "1", "nullifier": "2", "proof": "" })).await, 400);
+    let queued = || async { sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM endorsements").fetch_one(&t.app.db).await.unwrap() };
+    assert_eq!(queued().await, 0);
+    assert_eq!(send(place(0), body(&good)).await, 202);
+    // Another proof by the same member for the same place.
+    let again = words::prove(&[1; 64], &words, &scope(&place(0))).unwrap();
+    assert!(again.2 != good.2 && again.1 == good.1);
+    assert_eq!(send(place(0), body(&again)).await, 409);
+    assert_eq!(send(place(1), body(&words::prove(&[1; 64], &words, &scope(&place(1))).unwrap())).await, 202);
+    assert_eq!(queued().await, 2);
     // Without contracts the feature says so instead of pretending.
     assert_eq!(start(false).await.call(Method::GET, "/membership", "", Value::Null).await.0, 503);
 }

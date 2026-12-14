@@ -17,5 +17,6 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [dev-dependencies]
+koy-sign = { path = "../../crates/koy-sign" }
 alloy = { version = "2", default-features = false, features = ["std", "sol-types", "signer-local", "eip712"] }
 reqwest = { version = "0.12", default-features = false, features = ["json"] }

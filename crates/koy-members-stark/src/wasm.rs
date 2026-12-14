@@ -2,8 +2,6 @@
 
 use crate::solidity::{from_word, to_word};
 use crate::{prover, tree, MembersAir, DEPTH};
-use crate::poseidon2::F;
-use p3_field::{AbstractField, PrimeField32};
 use wasm_bindgen::prelude::*;
 
 fn word(b: &[u8]) -> Result<crate::Digest, JsError> {
@@ -15,10 +13,7 @@ fn key(seed: &[u8]) -> Result<crate::Digest, JsError> {
     if seed.len() != 64 {
         return Err(JsError::new("the seed is 64 bytes"));
     }
-    Ok(core::array::from_fn(|i| {
-        let w = u64::from_be_bytes(seed[8 * i..8 * i + 8].try_into().unwrap());
-        F::from_canonical_u32((w % F::ORDER_U32 as u64) as u32)
-    }))
+    Ok(tree::key(seed.try_into().unwrap()))
 }
 
 #[wasm_bindgen]

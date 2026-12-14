@@ -12,13 +12,16 @@ use sha2::Sha256;
 use std::sync::Arc;
 use store::Store;
 
+/// Nodes refuse transactions above 128 KB.
+const MAX_PROOF: usize = 127 * 1024;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase", deny_unknown_fields)]
 #[allow(clippy::large_enum_variant)] // handled one at a time, never stored in bulk
 pub enum Job {
     Attest { id: B256, subject: B256, event_kind: u8, issued_at: u64, signature: String },
     AddMember { id: B256, commitment: U256, signature: String },
-    Endorse { id: B256, topic: B256, depth: U256, root: U256, nullifier: U256, scope: U256, points: [U256; 8] },
+    Endorse { id: B256, topic: B256, root: U256, nullifier: U256, proof: String },
 }
 impl Job {
     pub fn id(&self) -> String {
@@ -26,11 +29,13 @@ impl Job {
         format!("{p}-{}", alloy::hex::encode(id))
     }
     fn valid(&self) -> bool {
-        let sig = |s: &str| s.len() == 130 && s.bytes().all(|b| b.is_ascii_hexdigit());
+        let hex = |s: &str| s.bytes().all(|b| b.is_ascii_hexdigit());
+        // SLH-DSA-SHA2-128s: 7,856 bytes.
+        let sig = |s: &str| s.len() == 2 * 7856 && hex(s);
         match self {
             Self::Attest { event_kind, signature, .. } => *event_kind <= 5 && sig(signature),
             Self::AddMember { signature, .. } => sig(signature),
-            Self::Endorse { .. } => true,
+            Self::Endorse { proof, .. } => proof.len() <= 2 * MAX_PROOF && hex(proof),
         }
     }
 }
@@ -85,6 +90,6 @@ pub fn router(r: Relayer) -> Router {
         .route("/jobs", post(submit))
         .route("/jobs/{id}", get(status))
         .route("/metrics", get(metrics))
-        .layer(axum::extract::DefaultBodyLimit::max(8 * 1024))
+        .layer(axum::extract::DefaultBodyLimit::max(2 * MAX_PROOF + 4096))
         .with_state(r)
 }

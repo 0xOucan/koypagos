@@ -38,7 +38,7 @@ p3-util = "=0.4.3-succinct"
 tiny-keccak = { version = "=2.0.2", features = ["keccak"] }
 # Only to read the uni-stark proof's crate-private fields (src/calldata.rs) and to compare sizes.
 bincode = "=1.3.3"
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
 itertools = "=0.12.1"
 # The zero-knowledge prover's randomness comes from the caller (`RngCore`); no generator here.
 rand = { version = "=0.8.5", default-features = false }

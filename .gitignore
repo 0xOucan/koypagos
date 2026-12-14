@@ -18,4 +18,3 @@ test-results/
 playwright-report/
 apps/android/src-tauri/gen/schemas/
 .claude/settings.local.json
-apps/web/public/semaphore/

@@ -11,7 +11,7 @@ help: ## List commands
 setup: ## Install dependencies and prover files
 	git submodule update --init --recursive
 	pnpm install --frozen-lockfile
-	scripts/fetch-zk-artifacts.sh
+	cargo build --release -p koy-sign
 	pnpm --filter @koy/sdk build
 	pnpm exec playwright install chromium --only-shell
 	@[ -f .env ] || cp .env.example .env

@@ -3,50 +3,69 @@
 //! submits them; this service only signs.
 use crate::{config::Config, util};
 use alloy::{
-    primitives::{Address, B256},
-    signers::{local::PrivateKeySigner, SignerSync},
+    primitives::{keccak256, Address, B256},
     sol,
-    sol_types::{eip712_domain, Eip712Domain},
+    sol_types::{eip712_domain, Eip712Domain, SolStruct},
 };
+use koy_sign::Key;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
+use std::{collections::HashMap, sync::{Arc, Mutex}};
 
 sol! {
     struct Attestation { bytes32 uid; bytes32 subject; uint8 kind; uint64 issuedAt; }
     struct Member { bytes32 memberKey; uint256 commitment; }
 }
 
-/// Order is part of the onchain encoding (see KoyAttestations.sol). Append only.
+/// Order is part of the onchain encoding (see KoyAttestationsPQ.sol). Append only.
 pub const KINDS: [&str; 6] = ["CONTACT_REVEALED", "REFUND_CONFIRMED", "UNRESOLVED_REQUEST", "GOODS_COMPLETED", "SERVICE_COMPLETED", "REVIEW_RECEIVED"];
 
+/// Signs with SLH-DSA (FIPS 205): a quantum computer cannot forge KOY's facts or admissions.
 pub struct Attester {
-    signer: PrivateKeySigner,
+    key: Arc<Key>,
     domain: Eip712Domain,
     pub chain_id: u64,
     pub members: Option<Address>,
+    /// Signing costs a fraction of a second, and an unconfirmed job is sent again and again.
+    recent: Mutex<HashMap<B256, String>>,
 }
 impl Attester {
     pub fn new(key: &str, contract: &str, members: Option<&str>, chain_id: u64) -> Result<Self, String> {
-        let signer = key.parse().map_err(|_| "ATTESTER_PRIVATE_KEY is invalid".to_string())?;
+        let key = Arc::new(Key::parse(key).map_err(|e| format!("ATTESTER_PRIVATE_KEY is {e}; create one with koy-sign keygen"))?);
         let contract: Address = contract.parse().map_err(|_| "ATTESTATION_REGISTRY_ADDRESS is invalid".to_string())?;
         let members = members.map(str::parse).transpose().map_err(|_| "MEMBERS_ADDRESS is invalid".to_string())?;
-        Ok(Self { signer, chain_id, members, domain: eip712_domain! { name: "KOY", version: "1", chain_id: chain_id, verifying_contract: contract, } })
+        Ok(Self { key, chain_id, members, recent: Mutex::default(), domain: eip712_domain! { name: "KOY PQ", version: "1", chain_id: chain_id, verifying_contract: contract, } })
     }
-    fn sign_member(&self, key: &str, commitment: &str) -> Option<String> {
-        let domain = eip712_domain! { name: "KOY Members", version: "1", chain_id: self.chain_id, verifying_contract: self.members?, };
+    pub fn public_key(&self) -> [u8; 32] { self.key.public() }
+    async fn sign_digest(&self, digest: B256) -> Option<String> {
+        if let Some(s) = self.recent.lock().ok()?.get(&digest) { return Some(s.clone()); }
+        let key = self.key.clone();
+        let s = tokio::task::spawn_blocking(move || util::hex(&key.sign(&digest.0))).await.ok()?;
+        let mut recent = self.recent.lock().ok()?;
+        if recent.len() >= 64 { recent.clear(); }
+        recent.insert(digest, s.clone());
+        Some(s)
+    }
+    pub async fn sign_member(&self, key: &str, commitment: &str) -> Option<String> {
+        let domain = eip712_domain! { name: "KOY Members PQ", version: "1", chain_id: self.chain_id, verifying_contract: self.members?, };
         let m = Member { memberKey: B256::from(util::unhex::<32>(key)?), commitment: commitment.parse().ok()? };
-        Some(util::hex(&self.signer.sign_typed_data_sync(&m, &domain).ok()?.as_bytes()))
+        self.sign_digest(m.eip712_signing_hash(&domain)).await
     }
-    pub fn sign(&self, uid: &str, subject: &str, kind: u8, issued_at: i64) -> Option<String> {
+    pub async fn sign(&self, uid: &str, subject: &str, kind: u8, issued_at: i64) -> Option<String> {
         let a = Attestation {
             uid: B256::from(util::unhex::<32>(uid)?),
             subject: B256::from(util::unhex::<32>(subject)?),
             kind,
             issuedAt: issued_at as u64,
         };
-        Some(util::hex(&self.signer.sign_typed_data_sync(&a, &self.domain).ok()?.as_bytes()))
+        self.sign_digest(a.eip712_signing_hash(&self.domain)).await
     }
 }
+
+/// The profile's id onchain. Anyone computes it from the public account id, which is itself a hash
+/// of the account's key, so nobody has to take KOY's word for whose record they are reading:
+/// `cast keccak koy:subject:koy_...`
+pub fn subject_of(account: &str) -> String { util::hex(&keccak256(format!("koy:subject:{account}")).0) }
 
 /// Records a fact once per (kind, source event, subject).
 pub async fn record(db: &mut PgConnection, cfg: &Config, kind: &'static str, source: &str, subject: &str) -> sqlx::Result<()> {
@@ -85,9 +104,9 @@ pub async fn relay(db: &PgPool, cfg: &Config, http: &reqwest::Client) -> sqlx::R
         "SELECT uid, subject_id, kind, created_at FROM reputation_events WHERE relay_status IN ('QUEUED','SENT') AND next_try_at <= $1 AND mode=$2 ORDER BY created_at LIMIT 20",
     ).bind(util::now()).bind(cfg.provider.mode()).fetch_all(db).await?;
     for (uid, subject, kind, at) in facts {
-        let subject = cfg.commitment("subject", &subject);
+        let subject = subject_of(&subject);
         let k = KINDS.iter().position(|x| *x == kind).unwrap_or(0) as u8;
-        let Some(sig) = attester.sign(&uid, &subject, k, at) else { continue };
+        let Some(sig) = attester.sign(&uid, &subject, k, at).await else { continue };
         let d = deliver(cfg, http, json!({ "kind": "attest", "id": uid, "subject": subject, "eventKind": k, "issuedAt": at, "signature": sig }).to_string()).await;
         sqlx::query("UPDATE reputation_events SET relay_status=$2, tx_hash=COALESCE($3,tx_hash), attempts=attempts+1, next_try_at=$4 + LEAST(600, 5 * (attempts+1)) WHERE uid=$1")
             .bind(&uid).bind(d.status).bind(d.tx).bind(util::now()).execute(db).await?;
@@ -95,7 +114,7 @@ pub async fn relay(db: &PgPool, cfg: &Config, http: &reqwest::Client) -> sqlx::R
     let members: Vec<(String, String)> = sqlx::query_as("SELECT account_id, commitment FROM members WHERE relay_status IN ('QUEUED','SENT') AND next_try_at <= $1 ORDER BY created_at LIMIT 20").bind(util::now()).fetch_all(db).await?;
     for (account, commitment) in members {
         let key = cfg.commitment("member", &account);
-        let Some(sig) = attester.sign_member(&key, &commitment) else { continue };
+        let Some(sig) = attester.sign_member(&key, &commitment).await else { continue };
         let d = deliver(cfg, http, json!({ "kind": "add_member", "id": key, "commitment": commitment, "signature": sig }).to_string()).await;
         sqlx::query("UPDATE members SET relay_status=$2, tx_hash=COALESCE($3,tx_hash), block=$5, attempts=attempts+1, next_try_at=$4 + LEAST(600, 5 * (attempts+1)) WHERE account_id=$1")
             .bind(&account).bind(d.status).bind(d.tx).bind(util::now()).bind(d.block).execute(db).await?;
@@ -103,7 +122,7 @@ pub async fn relay(db: &PgPool, cfg: &Config, http: &reqwest::Client) -> sqlx::R
     let endorsements: Vec<(String, String)> = sqlx::query_as("SELECT nullifier, job FROM endorsements WHERE relay_status IN ('QUEUED','SENT') AND next_try_at <= $1 ORDER BY created_at LIMIT 20").bind(util::now()).fetch_all(db).await?;
     for (nullifier, job) in endorsements {
         let d = deliver(cfg, http, job).await;
-        sqlx::query("UPDATE endorsements SET relay_status=$2, tx_hash=COALESCE($3,tx_hash), attempts=attempts+1, next_try_at=$4 + LEAST(600, 5 * (attempts+1)) WHERE nullifier=$1")
+        sqlx::query("UPDATE endorsements SET relay_status=$2, job=CASE WHEN $2='CONFIRMED' THEN '' ELSE job END, tx_hash=COALESCE($3,tx_hash), attempts=attempts+1, next_try_at=$4 + LEAST(600, 5 * (attempts+1)) WHERE nullifier=$1")
             .bind(&nullifier).bind(d.status).bind(d.tx).bind(util::now()).execute(db).await?;
     }
     Ok(())

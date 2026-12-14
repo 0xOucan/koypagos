@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.28;
 
-import {KoyIssuers} from "../KoyIssuers.sol";
+import {KoyIssuersPQ} from "./KoyIssuersPQ.sol";
 
 interface IStarkVerifier {
     /// @dev Reverts, or returns true, for a proof of these public values.
@@ -10,10 +10,10 @@ interface IStarkVerifier {
 
 /// @notice `KoyMembers` with a hash-based proof (STARK) in place of the pairing-based one: a member
 /// endorses a topic once, without revealing which member.
-/// @dev Testnet experiment, unaudited. Only the membership proof avoids elliptic curves: the
-/// issuer's and the owner's signatures, and the chain itself, still use ECDSA. Anonymity is only as
-/// large as the group. Digests are eight BabyBear lanes of 32 bits, lane 0 in the lowest bits.
-contract KoyMembersPQ is KoyIssuers {
+/// @dev Testnet only, unaudited. The proof, the issuer's admissions and the owner's actions rest on
+/// hash functions; the chain that runs this contract still uses ECDSA. Anonymity is only as large as
+/// the group. Digests are eight BabyBear lanes of 32 bits, lane 0 in the lowest bits.
+contract KoyMembersPQ is KoyIssuersPQ {
     bytes32 private constant TYPEHASH = keccak256("Member(bytes32 memberKey,uint256 commitment)");
     uint256 private constant FIELD = 2013265921;
     uint256 private constant TAG_NODE = 1;
@@ -47,20 +47,19 @@ contract KoyMembersPQ is KoyIssuers {
     error InvalidProof();
     error HashFailed();
 
-    constructor(address owner, address issuer, IStarkVerifier verifier_, address hasher_)
-        KoyIssuers("KOY Members PQ", owner, issuer)
+    constructor(bytes32 owner_, bytes32 issuer, IStarkVerifier verifier_, address hasher_)
+        KoyIssuersPQ("KOY Members PQ", owner_, issuer)
     {
         verifier = verifier_;
         hasher = hasher_;
     }
 
-    function addMember(bytes32 memberKey, uint256 commitment, address issuer, bytes calldata signature)
+    function addMember(bytes32 memberKey, uint256 commitment, bytes32 issuer, bytes calldata signature)
         external
         whenNotPaused
     {
         if (isRegistered[memberKey]) revert AlreadyRegistered(memberKey);
-        if (!isIssuer[issuer]) revert NotIssuer(issuer);
-        _checkSignature(issuer, keccak256(abi.encode(TYPEHASH, memberKey, commitment)), signature);
+        _checkIssuer(issuer, keccak256(abi.encode(TYPEHASH, memberKey, commitment)), signature);
         isRegistered[memberKey] = true;
         emit MemberAdded(commitment);
         _insert(commitment);

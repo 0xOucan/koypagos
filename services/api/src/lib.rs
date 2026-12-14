@@ -97,11 +97,13 @@ pub fn router(app: App) -> (Router, utoipa::openapi::OpenApi) {
         .routes(routes!(reveal::create, reveal::list)).routes(routes!(reveal::get)).routes(routes!(reveal::authorize)).routes(routes!(reveal::act))
         .routes(routes!(reputation::get)).routes(routes!(reputation::review))
         .routes(routes!(meet::points)).routes(routes!(meet::suggest))
-        .routes(routes!(membership::join, membership::group)).routes(routes!(membership::endorse)).routes(routes!(membership::endorsements))
+        .routes(routes!(membership::join, membership::group)).routes(routes!(membership::endorsements))
         .routes(routes!(auth::create_key)).routes(routes!(auth::revoke_key)).routes(routes!(auth::usage))
         .layer(DefaultBodyLimit::max(64 * 1024));
+    // A proof is about 120 KB.
+    let proofs = OpenApiRouter::new().routes(routes!(membership::endorse)).layer(DefaultBodyLimit::max(256 * 1024));
     let photos = OpenApiRouter::new().routes(routes!(market::put_photo, market::photo)).layer(DefaultBodyLimit::max(8 * 1024 * 1024));
-    let (router, mut api) = OpenApiRouter::with_openapi(Doc::openapi()).merge(v1).merge(photos).split_for_parts();
+    let (router, mut api) = OpenApiRouter::with_openapi(Doc::openapi()).merge(v1).merge(photos).merge(proofs).split_for_parts();
     api.servers.get_or_insert_default();
     // Handler names repeat across modules; OpenAPI ids must be unique.
     for item in api.paths.paths.values_mut() {

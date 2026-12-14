@@ -8,6 +8,7 @@ import { native, pos } from "../lib/pos";
 import { useSettings } from "../lib/settings";
 import { Button, Check, Choice, Field, More, Note, Screen, Sheet, useAction, useLoad } from "../ui";
 import { BackupSheet, RestoreSheet, useBackedUp } from "./backup";
+import { ChainCheck } from "./market";
 import { ChargeView } from "./pay";
 
 function Big({ to, icon: Icon, title, hint, main }: { to: string; icon: LucideIcon; title: string; hint: string; main?: boolean }) {
@@ -112,10 +113,12 @@ function Receiving() {
 function Backup() {
   const { data: id, reload } = useLoad(async () => ((await hasAccount()) ? (await account()).id : null));
   const [mode, setMode] = useState<"save" | "restore">();
+  const { data: config } = useLoad(serverConfig);
   return (
     <section className="grid gap-4 rounded-3xl bg-card p-5">
       <h2 className="text-xl">Mi cuenta</h2>
       <p className="text-base break-all text-soft">{id ?? "Se crea sola la primera vez que uses CoDi o el mercado."}</p>
+      {id && config?.attestationsOnchain && <ChainCheck id={id} />}
       <p>Tu clave de respaldo es la única forma de recuperar tu cuenta y reputación. KOY no la tiene.{!native && " Si borras los datos del navegador, la pierdes."}</p>
       <div className="flex flex-wrap gap-3">
         <Button kind="secondary" onClick={() => setMode("save")}>Guardar mi clave</Button>

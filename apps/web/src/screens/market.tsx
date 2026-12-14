@@ -5,7 +5,7 @@ import { KoyApiError, type Listing, type NewListing, type Offer, type Payment, t
 import { account, api, hasAccount, withAccount } from "../lib/account";
 import { open as openSecret, seal } from "../lib/contact";
 import { endorse } from "../lib/endorse";
-import { EXPLORER, REGISTRY, onchainCounts } from "../lib/chain";
+import { EXPLORER, REGISTRY, onchainCounts, subjectOf } from "../lib/chain";
 import { clock, date, money, parseMoney, uid } from "../lib/format";
 import { celebrate } from "../lib/settings";
 import { Button, Check, Choice, Empty, Field, More, Note, Screen, Select, Sheet, TextArea, useAction, useLoad } from "../ui";
@@ -128,22 +128,27 @@ export function Publish() {
 }
 
 const facts: Record<string, [string, string]> = { CONTACT_REVEALED: ["contacto compartido", "contactos compartidos"], REFUND_CONFIRMED: ["devolución confirmada por el comprador", "devoluciones confirmadas por el comprador"], UNRESOLVED_REQUEST: ["solicitud pagada sin responder", "solicitudes pagadas sin responder"], GOODS_COMPLETED: ["venta terminada", "ventas terminadas"], SERVICE_COMPLETED: ["servicio terminado", "servicios terminados"] };
-/** Lets anyone check a seller's record without trusting this server's answer. */
-function ChainCheck({ subject, tx }: { subject: string; tx: string }) {
+/** Lets anyone check a record without trusting this server's answer. */
+export function ChainCheck({ id, tx }: { id: string; tx?: string | null }) {
   const [counts, setCounts] = useState<Record<string, number>>();
   const { busy, error, run } = useAction();
   const link = "inline-flex min-h-11 items-center underline underline-offset-4";
+  const code = "break-all rounded-xl border-2 border-line p-3 text-sm select-all";
   return (
     <div className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-3">
       {counts ? <>
         <h3 className="text-lg">Según la blockchain</h3>
         <ul>{Object.entries({ ...facts, REVIEW_RECEIVED: ["opinión recibida", "opiniones recibidas"] }).map(([k, t]) => <li key={k}>{counts[k]} {t[counts[k] === 1 ? 0 : 1]}</li>)}</ul>
-        <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Para repetirlo tú, usa la función countsOf con este código:</p>
-        <code className="break-all rounded-xl border-2 border-line p-3 text-sm select-all">0x{subject.replace(/^0x/, "")}</code>
-        <a className={link} href={`${EXPLORER}/address/${REGISTRY}?tab=read_contract`} target="_blank" rel="noreferrer">Abrir el contrato verificado</a>
-      </> : <Button kind="secondary" busy={busy} onClick={() => run(async () => setCounts(await onchainCounts(subject)))}>Comprobar en blockchain</Button>}
+        <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Nadie puede editar ni borrar un registro. Si koy. anula uno por error, la anulación también queda a la vista.</p>
+        <More label="Comprobarlo por mi cuenta">
+          <p>1. Esta es la cuenta:</p><code className={code}>{id}</code>
+          <p>2. Este es su código en el contrato. Sale de la cuenta con una fórmula pública (keccak256 de “koy:subject:” y la cuenta), así que nadie puede ponerse el registro de otra persona:</p><code className={code}>{subjectOf(id)}</code>
+          <p>3. Escribe el código en la función countsOf del contrato.</p>
+          <a className={link} href={`${EXPLORER}/address/${REGISTRY}?tab=read_contract`} target="_blank" rel="noreferrer">Abrir el contrato verificado</a>
+        </More>
+      </> : <Button kind="secondary" busy={busy} onClick={() => run(async () => setCounts(await onchainCounts(subjectOf(id))))}>Comprobar en blockchain</Button>}
       {error && <Note tone="error">{error}</Note>}
-      <a className={link} href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer">Ver el último registro</a>
+      {tx && <a className={link} href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer">Ver el último registro</a>}
     </div>
   );
 }
@@ -158,7 +163,7 @@ function Reputation({ id }: { id: string }) {
       {r.averageRating != null ? <p className="mt-2 text-lg"><strong>{r.averageRating.toFixed(1)} de 5</strong> en {r.reviews} {r.reviews === 1 ? "opinión" : "opiniones"}</p> : <p className="mt-2 text-soft">Todavía no tiene opiniones.</p>}
       <ul className="mt-2">{entries.map(([k, n]) => <li key={k} className={k === "UNRESOLVED_REQUEST" ? "font-semibold text-danger" : ""}>{n} {facts[k]?.[n === 1 ? 0 : 1]}</li>)}</ul>
       {r.recentReviews.filter((x) => x.comment).slice(0, 3).map((x, i) => <blockquote key={i} className="mt-3 border-t-2 border-line pt-3">“{x.comment}” <span className="text-soft">{x.rating} de 5, {date(x.createdAt)}</span></blockquote>)}
-      {tx && <ChainCheck subject={r.subject} tx={tx} />}
+      {tx && <ChainCheck id={id} tx={tx} />}
     </section>
   );
 }
@@ -398,7 +403,7 @@ export function Meet() {
         {points?.map((p) => (
           <li key={p.id} className="grid content-between gap-3 rounded-3xl bg-card p-5">
             <div><h2 className="text-xl">{p.name}</h2><p className="text-soft">{p.category === "park" ? "Parque" : "Centro comercial"} · {p.area}</p>{p.wheelchair && <p>Accesible en silla de ruedas</p>}<p className="mt-1">{votes?.[p.id] ?? 0} {votes?.[p.id] === 1 ? "persona lo respalda" : "personas lo respaldan"}</p></div>
-            {cfg?.attestationsOnchain && <Button kind="secondary" busy={busy} onClick={() => run(async () => { setNote(undefined); setNote((await endorse(p.id)) === "joined" ? "Te estamos registrando como miembro. Vuelve a intentarlo en un minuto." : "Respaldo enviado de forma anónima. Aparecerá al confirmarse."); })}>Respaldar en anónimo</Button>}
+            {cfg?.attestationsOnchain && <Button kind="secondary" busy={busy} onClick={() => run(async () => { setNote("Creando tu prueba anónima. Puede tardar unos segundos."); setNote((await endorse(p.id)) === "joined" ? "Te estamos registrando como miembro. Vuelve a intentarlo en un minuto." : "Respaldo enviado de forma anónima. Aparecerá al confirmarse."); })}>Respaldar en anónimo</Button>}
           </li>
         ))}
       </ul>

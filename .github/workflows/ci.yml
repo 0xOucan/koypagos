@@ -23,7 +23,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with: { version: v1.4.4 }
       - run: rustup toolchain install 1.97.1 --profile minimal -c clippy && rustup default 1.97.1
-      - run: pnpm install --frozen-lockfile && scripts/fetch-zk-artifacts.sh && pnpm --filter @koy/sdk build
+      - run: pnpm install --frozen-lockfile && pnpm --filter @koy/sdk build
       - run: make lint
       - run: cd contracts && forge test --no-match-path '*ork*'
       - run: cargo test --workspace && pnpm -r test

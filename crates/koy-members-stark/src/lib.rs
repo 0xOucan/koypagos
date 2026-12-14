@@ -21,6 +21,7 @@ pub mod solidity;
 #[cfg(test)]
 mod tests;
 pub mod tree;
+pub mod words;
 #[cfg(target_arch = "wasm32")]
 pub mod wasm;
 

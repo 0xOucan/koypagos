@@ -16,8 +16,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         rpc_url: var("EVM_RPC_URL")?, chain_id,
         attestations: var("ATTESTATION_REGISTRY_ADDRESS")?.parse()?,
         members: var("MEMBERS_ADDRESS").ok().map(|a| a.parse()).transpose()?,
-        attester: var("ATTESTER_ADDRESS")?.parse()?, key: var("RELAYER_PRIVATE_KEY")?,
-        max_gas: num("RELAYER_MAX_GAS", 1_500_000)?, max_fee_wei: num("RELAYER_MAX_FEE_WEI", 2_000_000_000)?, daily_budget_wei: num("RELAYER_DAILY_BUDGET_WEI", 2_000_000_000_000_000)?,
+        attester: var("ATTESTER_PUBLIC_KEY")?.parse()?, key: var("RELAYER_PRIVATE_KEY")?,
+        max_gas: num("RELAYER_MAX_GAS", 15_000_000)?, max_fee_wei: num("RELAYER_MAX_FEE_WEI", 2_000_000_000)?, daily_budget_wei: num("RELAYER_DAILY_BUDGET_WEI", 2_000_000_000_000_000)?,
     };
     tokio::spawn(chain::connect(cfg, store.clone()).await?.run());
     let bind = var("BIND").unwrap_or("127.0.0.1:8090".into());

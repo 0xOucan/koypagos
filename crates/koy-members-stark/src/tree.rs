@@ -1,7 +1,16 @@
 //! The members' tree: a lean incremental Merkle tree over tagged leaves, as `KoyMembersPQ` keeps
 //! it. A client rebuilds it from the `MemberAdded` events.
 
-use crate::poseidon2::{h, zero_digest, Digest, TAG_LEAF, TAG_NK, TAG_NF, TAG_NODE, TAG_PK};
+use p3_field::{AbstractField, PrimeField32};
+use crate::poseidon2::{h, F, zero_digest, Digest, TAG_LEAF, TAG_NK, TAG_NF, TAG_NODE, TAG_PK};
+
+/// The member's key: 64 bytes of derived secret, 8 a lane, reduced (bias below 2^-32).
+pub fn key(seed: &[u8; 64]) -> Digest {
+    core::array::from_fn(|i| {
+        let w = u64::from_be_bytes(seed[8 * i..8 * i + 8].try_into().unwrap());
+        F::from_canonical_u32((w % F::ORDER_U32 as u64) as u32)
+    })
+}
 
 pub fn commitment(sk: &Digest) -> Digest {
     h(sk, &zero_digest(), TAG_PK)

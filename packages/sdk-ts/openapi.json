@@ -1957,7 +1957,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Semaphore commitments in onchain order. Check the root onchain if you do not trust this list."
+            "description": "Member commitments in onchain order, decimal. Check the root onchain if you do not trust this list."
           }
         }
       },
@@ -1999,7 +1999,7 @@
         "properties": {
           "commitment": {
             "type": "string",
-            "description": "Semaphore identity commitment, decimal"
+            "description": "Commitment to the member key, decimal. The browser derives it from the account secret"
           }
         }
       },
@@ -2599,32 +2599,22 @@
       "Proof": {
         "type": "object",
         "required": [
-          "merkleTreeDepth",
-          "merkleTreeRoot",
+          "root",
           "nullifier",
-          "scope",
-          "points"
+          "proof"
         ],
         "properties": {
-          "merkleTreeDepth": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "merkleTreeRoot": {
-            "type": "string"
-          },
           "nullifier": {
-            "type": "string"
+            "type": "string",
+            "description": "One per member and place, decimal"
           },
-          "points": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "proof": {
+            "type": "string",
+            "description": "The STARK proof as the contract reads it, base64"
           },
-          "scope": {
-            "type": "string"
+          "root": {
+            "type": "string",
+            "description": "Root of the member tree, decimal"
           }
         }
       },
@@ -2730,7 +2720,7 @@
           },
           "subject": {
             "type": "string",
-            "description": "Pseudonymous subject used onchain (keyed hash, not reversible by observers).\n`countsOf(subject)` on the registry returns the same counters without trusting this API."
+            "description": "Pseudonymous subject used onchain (keccak256 of `koy:subject:` and the account id, so anyone can compute it).\n`countsOf(subject)` on the registry returns the same counters without trusting this API."
           }
         }
       },

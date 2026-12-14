@@ -653,7 +653,7 @@ export interface components {
             /** Format: int64 */
             chainId: number;
             contract: string;
-            /** @description Semaphore commitments in onchain order. Check the root onchain if you do not trust this list. */
+            /** @description Member commitments in onchain order, decimal. Check the root onchain if you do not trust this list. */
             members: string[];
         };
         IdentityStatus: {
@@ -665,7 +665,7 @@ export interface components {
             merchantId?: string | null;
         };
         Join: {
-            /** @description Semaphore identity commitment, decimal */
+            /** @description Commitment to the member key, decimal. The browser derives it from the account secret */
             commitment: string;
         };
         KeyUsage: {
@@ -855,12 +855,12 @@ export interface components {
             wheelchair?: boolean | null;
         };
         Proof: {
-            /** Format: int32 */
-            merkleTreeDepth: number;
-            merkleTreeRoot: string;
+            /** @description One per member and place, decimal */
             nullifier: string;
-            points: string[];
-            scope: string;
+            /** @description The STARK proof as the contract reads it, base64 */
+            proof: string;
+            /** @description Root of the member tree, decimal */
+            root: string;
         };
         PublicConfig: {
             attestationsOnchain: boolean;
@@ -893,7 +893,7 @@ export interface components {
             /** Format: int64 */
             reviews: number;
             /**
-             * @description Pseudonymous subject used onchain (keyed hash, not reversible by observers).
+             * @description Pseudonymous subject used onchain (keccak256 of `koy:subject:` and the account id, so anyone can compute it).
              *     `countsOf(subject)` on the registry returns the same counters without trusting this API.
              */
             subject: string;

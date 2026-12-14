@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.28;
 
-import {Test} from "forge-std/Test.sol";
+import {Signs} from "./Signs.sol";
 import {IStarkVerifier, KoyMembersPQ} from "../../src/pq/KoyMembersPQ.sol";
 
-abstract contract PqTest is Test {
+abstract contract PqTest is Signs {
     string constant DIR = "test/fixtures/pq/";
 
     /// The verifier and the hasher are built with their own compiler settings: deployed, not imported.
@@ -104,9 +104,11 @@ contract KoyMembersPQTest is PqTest {
     bytes32 constant PARK = bytes32(uint256(0x9A4C));
 
     KoyMembersPQ members;
-    address owner = makeAddr("owner");
-    uint256 issuerKey = 0xA11CE;
-    address issuer = vm.addr(issuerKey);
+    uint256 constant ownerKey = 1;
+    uint256 constant issuerKey = 2;
+    uint256 constant badKey = 3;
+    bytes32 owner = _public(ownerKey);
+    bytes32 issuer = _public(issuerKey);
 
     function setUp() public {
         vm.chainId(84532);
@@ -114,21 +116,9 @@ contract KoyMembersPQTest is PqTest {
         members = KoyMembersPQ(AT);
     }
 
-    function _sign(uint256 key, bytes32 memberKey, uint256 commitment) internal view returns (bytes memory) {
-        (, string memory name, string memory version, uint256 chainId, address at,,) = members.eip712Domain();
-        bytes32 domain = keccak256(
-            abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-                keccak256(bytes(name)),
-                keccak256(bytes(version)),
-                chainId,
-                at
-            )
-        );
-        bytes32 message =
-            keccak256(abi.encode(keccak256("Member(bytes32 memberKey,uint256 commitment)"), memberKey, commitment));
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, keccak256(abi.encodePacked(hex"1901", domain, message)));
-        return abi.encodePacked(r, s, v);
+    function _sign(uint256 key, bytes32 memberKey, uint256 commitment) internal returns (bytes memory) {
+        bytes32 t = keccak256("Member(bytes32 memberKey,uint256 commitment)");
+        return _sign(key, _digest("KOY Members PQ", AT, keccak256(abi.encode(t, memberKey, commitment))));
     }
 
     function _add(uint256 commitment) internal {
@@ -228,11 +218,11 @@ contract KoyMembersPQTest is PqTest {
     }
 
     function test_the_issuer_decides_who_joins() public {
-        bytes memory sig = _sign(0xBAD, CAFE, 1);
-        vm.expectRevert(abi.encodeWithSignature("NotIssuer(address)", issuer));
+        bytes memory sig = _sign(badKey, CAFE, 1);
+        vm.expectRevert(abi.encodeWithSignature("InvalidSignature(bytes32)", issuer));
         members.addMember(CAFE, 1, issuer, sig);
-        address bad = vm.addr(0xBAD);
-        vm.expectRevert(abi.encodeWithSignature("NotIssuer(address)", bad));
+        bytes32 bad = _public(badKey);
+        vm.expectRevert(abi.encodeWithSignature("NotIssuer(bytes32)", bad));
         members.addMember(CAFE, 1, bad, sig);
         sig = _sign(issuerKey, CAFE, 1);
         members.addMember(CAFE, 1, issuer, sig);
@@ -246,8 +236,8 @@ contract KoyMembersPQTest is PqTest {
 
     function test_pause_stops_joining_but_not_endorsing() public {
         (uint256 root, uint256 nf, bytes memory proof) = _join("cafe");
-        vm.prank(owner);
-        members.pause();
+        bytes32 pause = keccak256(abi.encode(keccak256("SetPaused(bool paused,uint256 nonce)"), true, 0));
+        members.setPaused(true, _sign(ownerKey, _digest("KOY Members PQ", AT, pause)));
         vm.expectRevert(abi.encodeWithSignature("EnforcedPause()"));
         members.addMember(CAFE, 1, issuer, "");
         members.endorse(CAFE, root, nf, proof);

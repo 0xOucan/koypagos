@@ -3,8 +3,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// Same policy as infra/Caddyfile, so browser tests run under it. Semaphore's prover needs wasm and blob workers.
-const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: data:; worker-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+// Same policy as infra/Caddyfile, so browser tests run under it. The endorsement prover needs wasm.
+const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 export default defineConfig({
   plugins: [
@@ -22,5 +22,6 @@ export default defineConfig({
   ],
   server: { port: 5173, strictPort: true, proxy: { "/v1": "http://localhost:8080", "/openapi.json": "http://localhost:8080" } },
   preview: { headers: { "Content-Security-Policy": csp }, port: 4173, strictPort: true, proxy: { "/v1": "http://localhost:8080", "/openapi.json": "http://localhost:8080" } },
+  worker: { format: "es" },
   build: { target: "es2022", chunkSizeWarningLimit: 900 },
 });

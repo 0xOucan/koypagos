@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { saveKey } from "./save-key";
 
 const CLABE = "012180000000000002";
 const shots = process.env.SHOTS;
@@ -15,18 +16,6 @@ async function addProduct(page: Page, name: string, price: string, stock: string
   if (barcode) { await d.getByText("Más opciones").click(); await d.getByLabel("Código de barras").fill(barcode); }
   await d.getByRole("button", { name: "Guardar" }).click();
   await expect(d).toBeHidden();
-}
-/** The guided backup that comes before any action with the account. Returns the saved file. */
-async function saveKey(page: Page) {
-  const d = page.getByRole("dialog", { name: "Primero, guarda tu clave" });
-  await expect(d.getByRole("button", { name: "Continuar" })).toBeDisabled();
-  const file = page.waitForEvent("download");
-  await d.getByRole("button", { name: "Descargar clave" }).click();
-  const path = await (await file).path();
-  await d.getByLabel("Ya guardé mi clave").check();
-  await d.getByRole("button", { name: "Continuar" }).click();
-  await expect(d).toBeHidden();
-  return path;
 }
 async function register(page: Page) {
   await page.goto("/perfil");

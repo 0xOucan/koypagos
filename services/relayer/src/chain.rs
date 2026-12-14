@@ -4,7 +4,7 @@ use crate::{store::{Pending, Store}, Job};
 use alloy::{
     eips::eip1559::Eip1559Estimation,
     network::{EthereumWallet, TransactionBuilder},
-    primitives::{Address, Bytes, TxHash, U256},
+    primitives::{Address, Bytes, TxHash, B256},
     providers::{Provider, ProviderBuilder},
     rpc::types::TransactionRequest,
     signers::local::PrivateKeySigner,
@@ -15,12 +15,12 @@ use std::{sync::Arc, time::Duration};
 
 sol! {
     struct Attestation { bytes32 uid; bytes32 subject; uint8 kind; uint64 issuedAt; }
-    struct SemaphoreProof { uint256 merkleTreeDepth; uint256 merkleTreeRoot; uint256 nullifier; uint256 message; uint256 scope; uint256[8] points; }
-    function attest(Attestation a, address issuer, bytes signature) external;
-    function issuerOf(bytes32 uid) external view returns (address);
-    function addMember(bytes32 memberKey, uint256 commitment, address issuer, bytes signature) external;
+    function attest(Attestation a, bytes32 issuer, bytes signature) external;
+    function factOf(bytes32 uid) external view returns (bytes32);
+    function addMember(bytes32 memberKey, uint256 commitment, bytes32 issuer, bytes signature) external;
     function isRegistered(bytes32 memberKey) external view returns (bool);
-    function endorse(bytes32 topic, SemaphoreProof proof) external;
+    function endorse(bytes32 topic, uint256 root, uint256 nullifier, bytes proof) external;
+    function isUsed(bytes32 topic, uint256 nullifier) external view returns (bool);
 }
 
 pub struct Config {
@@ -28,7 +28,8 @@ pub struct Config {
     pub chain_id: u64,
     pub attestations: Address,
     pub members: Option<Address>,
-    pub attester: Address,
+    /// Public key that signs facts and admissions (SLH-DSA). Only its signatures pass the contracts.
+    pub attester: B256,
     pub key: String,
     pub max_gas: u64,
     pub max_fee_wei: u128,
@@ -45,7 +46,6 @@ pub struct Worker<P> { p: P, from: Address, cfg: Config, store: Arc<Store> }
 pub async fn connect(cfg: Config, store: Arc<Store>) -> Result<Worker<impl Provider>, String> {
     let signer: PrivateKeySigner = cfg.key.parse().map_err(|_| "RELAYER_PRIVATE_KEY is invalid")?;
     let from = signer.address();
-    if from == cfg.attester { return Err("relayer and attester must use different keys".into()); }
     let url = cfg.rpc_url.parse().map_err(|_| "EVM_RPC_URL is invalid")?;
     let p = ProviderBuilder::new().disable_recommended_fillers().wallet(EthereumWallet::from(signer)).connect_http(url);
     Ok(Worker { p, from, cfg, store })
@@ -54,25 +54,24 @@ pub async fn connect(cfg: Config, store: Arc<Store>) -> Result<Worker<impl Provi
 impl<P: Provider> Worker<P> {
     /// The only place where calls are built: a fixed target and selector per job type.
     fn call(&self, job: &Job) -> Result<(Address, Bytes), Fail> {
-        let hex = |s: &str| alloy::hex::decode(s).map(Bytes::from).map_err(|_| Fail::Final("signature".into()));
+        let hex = |s: &str| alloy::hex::decode(s).map(Bytes::from).map_err(|_| Fail::Final("not hex".into()));
         let members = || self.cfg.members.ok_or_else(|| Fail::Final("members contract not configured".into()));
         Ok(match job {
             Job::Attest { id, subject, event_kind, issued_at, signature } => (self.cfg.attestations, attestCall {
                 a: Attestation { uid: *id, subject: *subject, kind: *event_kind, issuedAt: *issued_at }, issuer: self.cfg.attester, signature: hex(signature)?,
             }.abi_encode().into()),
             Job::AddMember { id, commitment, signature } => (members()?, addMemberCall { memberKey: *id, commitment: *commitment, issuer: self.cfg.attester, signature: hex(signature)? }.abi_encode().into()),
-            Job::Endorse { topic, depth, root, nullifier, scope, points, .. } => (members()?, endorseCall {
-                topic: *topic, proof: SemaphoreProof { merkleTreeDepth: *depth, merkleTreeRoot: *root, nullifier: *nullifier, message: U256::from(1), scope: *scope, points: *points },
-            }.abi_encode().into()),
+            Job::Endorse { topic, root, nullifier, proof, .. } => (members()?, endorseCall { topic: *topic, root: *root, nullifier: *nullifier, proof: hex(proof)? }.abi_encode().into()),
         })
     }
 
     /// True if an earlier, lost broadcast already did the work.
     async fn already_done(&self, job: &Job) -> Result<bool, Fail> {
         let (to, data) = match job {
-            Job::Attest { id, .. } => (self.cfg.attestations, issuerOfCall { uid: *id }.abi_encode()),
+            Job::Attest { id, .. } => (self.cfg.attestations, factOfCall { uid: *id }.abi_encode()),
             Job::AddMember { id, .. } => (self.cfg.members.unwrap_or_default(), isRegisteredCall { memberKey: *id }.abi_encode()),
-            Job::Endorse { .. } => return Ok(false),
+            // Its own lost broadcast, or another proof by the same person: counted once either way.
+            Job::Endorse { topic, nullifier, .. } => (self.cfg.members.unwrap_or_default(), isUsedCall { topic: *topic, nullifier: *nullifier }.abi_encode()),
         };
         let out = self.p.call(TransactionRequest::default().to(to).input(data.into())).await.map_err(later)?;
         Ok(out.iter().any(|b| *b != 0))

@@ -1,5 +1,5 @@
 //! Runs against a local Anvil with the real contract bytecode (needs foundry).
-use alloy::{primitives::{Address, B256}, signers::{local::PrivateKeySigner, SignerSync}, sol, sol_types::eip712_domain};
+use alloy::{primitives::{Address, B256}, sol, sol_types::{eip712_domain, SolStruct}};
 use hmac::Mac;
 use koy_relayer::{chain, router, signature, store::Store, Relayer};
 use serde_json::{json, Value};
@@ -11,7 +11,9 @@ const SECRET: &[u8] = b"0123456789012345678901234567890123456789";
 // Anvil's public development keys.
 const DEPLOYER: &str = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 const RELAYER: &str = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d";
-const ATTESTER: &str = "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a";
+/// Seeds of the SLH-DSA keys in these tests.
+const ATTESTER: u8 = 2;
+const STRANGER: u8 = 3;
 
 struct Anvil(Child, String);
 impl Drop for Anvil { fn drop(&mut self) { let _ = self.0.kill(); let _ = self.0.wait(); } }
@@ -21,22 +23,22 @@ async fn anvil(port: u16) -> Anvil {
     for _ in 0..50 { if tokio::net::TcpStream::connect(("127.0.0.1", port)).await.is_ok() { break; } tokio::time::sleep(Duration::from_millis(100)).await; }
     Anvil(c, format!("http://127.0.0.1:{port}"))
 }
-fn addr(k: &str) -> Address { k.parse::<PrivateKeySigner>().unwrap().address() }
+fn public(seed: u8) -> B256 { koy_sign::Key::from_seeds(&[seed; 48]).public().into() }
 fn deploy(rpc: &str) -> Address {
-    let out = Command::new("forge").current_dir("../../contracts").args(["create", "src/KoyAttestations.sol:KoyAttestations", "--broadcast", "--json", "--rpc-url", rpc, "--private-key", DEPLOYER, "--constructor-args", &addr(DEPLOYER).to_string(), &addr(ATTESTER).to_string()]).output().unwrap();
+    let out = Command::new("forge").current_dir("../../contracts").env("FOUNDRY_PROFILE", "pq").args(["create", "src/pq/KoyAttestationsPQ.sol:KoyAttestationsPQ", "--broadcast", "--json", "--rpc-url", rpc, "--private-key", DEPLOYER, "--constructor-args", &public(1).to_string(), &public(ATTESTER).to_string()]).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     let v: Value = serde_json::from_str(&text[text.find('{').unwrap_or_else(|| panic!("{}", String::from_utf8_lossy(&out.stderr)))..]).unwrap();
     v["deployedTo"].as_str().unwrap().parse().unwrap()
 }
-fn job(contract: Address, n: u8, signer: &str) -> Value {
+fn job(contract: Address, n: u8, signer: u8) -> Value {
     let (uid, subject) = (B256::repeat_byte(n), B256::repeat_byte(0xAA));
-    let d = eip712_domain! { name: "KOY", version: "1", chain_id: 84532, verifying_contract: contract, };
-    let sig = signer.parse::<PrivateKeySigner>().unwrap().sign_typed_data_sync(&Attestation { uid, subject, kind: 4, issuedAt: 1_700_000_000 }, &d).unwrap();
+    let d = eip712_domain! { name: "KOY PQ", version: "1", chain_id: 84532, verifying_contract: contract, };
+    let sig = koy_sign::Key::from_seeds(&[signer; 48]).sign(&Attestation { uid, subject, kind: 4, issuedAt: 1_700_000_000 }.eip712_signing_hash(&d).0);
     // Same wire format as services/api/src/attest.rs: hex without 0x.
-    json!({ "kind": "attest", "id": alloy::hex::encode(uid), "subject": alloy::hex::encode(subject), "eventKind": 4, "issuedAt": 1_700_000_000, "signature": alloy::hex::encode(sig.as_bytes()) })
+    json!({ "kind": "attest", "id": alloy::hex::encode(uid), "subject": alloy::hex::encode(subject), "eventKind": 4, "issuedAt": 1_700_000_000, "signature": alloy::hex::encode(sig) })
 }
 fn config(rpc: &str, contract: Address) -> chain::Config {
-    chain::Config { rpc_url: rpc.into(), chain_id: 84532, attestations: contract, members: None, attester: addr(ATTESTER), key: RELAYER.into(), max_gas: 1_000_000, max_fee_wei: 10_000_000_000, daily_budget_wei: 10u128.pow(18) }
+    chain::Config { rpc_url: rpc.into(), chain_id: 84532, attestations: contract, members: None, attester: public(ATTESTER), key: RELAYER.into(), max_gas: 2_000_000, max_fee_wei: 10_000_000_000, daily_budget_wei: 10u128.pow(18) }
 }
 async fn post(url: &str, body: &str, secret: &[u8], skew: i64) -> (u16, Value) {
     let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64 + skew;
@@ -98,7 +100,7 @@ async fn attestation_lands_once_and_bad_signatures_fail_without_gas() {
     assert!(st.block.is_some());
     // Signed by someone who is not the issuer: rejected in simulation.
     let spent = store.spent(0).unwrap();
-    store.enqueue(&serde_json::from_value(job(c, 2, DEPLOYER)).unwrap(), 2).unwrap();
+    store.enqueue(&serde_json::from_value(job(c, 2, STRANGER)).unwrap(), 2).unwrap();
     let st = drive(&w, &store, &jid(2), 2).await;
     assert_eq!((st.status.as_str(), st.tx_hash), ("FAILED", None));
     assert_eq!(store.spent(0).unwrap(), spent);

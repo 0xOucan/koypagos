@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 #[serde(rename_all = "camelCase")]
 pub struct Reputation {
     pub account_id: String,
-    /// Pseudonymous subject used onchain (keyed hash, not reversible by observers).
+    /// Pseudonymous subject used onchain (keccak256 of `koy:subject:` and the account id, so anyone can compute it).
     /// `countsOf(subject)` on the registry returns the same counters without trusting this API.
     pub subject: String,
     /// Count per fact, only from the current mode: simulated payments never add to real reputation. Buying a contact is never counted as a completed job.
@@ -33,7 +33,7 @@ pub async fn get(State(app): State<App>, Path(account): Path<String>) -> ApiResu
     let (reviews, average_rating): (i64, Option<f64>) = sqlx::query_as("SELECT COUNT(*), AVG(rating)::float8 FROM reviews WHERE subject_id=$1").bind(&account).fetch_one(&app.db).await?;
     let recent_reviews = sqlx::query_as("SELECT rating,comment,event_kind,created_at FROM reviews WHERE subject_id=$1 ORDER BY created_at DESC LIMIT 20").bind(&account).fetch_all(&app.db).await?;
     let events = sqlx::query_as("SELECT uid,kind,mode,created_at,relay_status,tx_hash FROM reputation_events WHERE subject_id=$1 ORDER BY created_at DESC LIMIT 50").bind(&account).fetch_all(&app.db).await?;
-    Ok(Json(Reputation { subject: app.cfg.commitment("subject", &account), account_id: account, counts: counts.into_iter().collect(), reviews, average_rating, recent_reviews, events }))
+    Ok(Json(Reputation { subject: crate::attest::subject_of(&account), account_id: account, counts: counts.into_iter().collect(), reviews, average_rating, recent_reviews, events }))
 }
 
 #[derive(Deserialize, ToSchema)]

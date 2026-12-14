@@ -6,7 +6,9 @@ license.workspace = true
 
 [dependencies]
 koy-core = { path = "../../crates/koy-core" }
-alloy = { version = "2", default-features = false, features = ["std", "sol-types", "signer-local", "eip712"] }
+koy-members-stark = { path = "../../crates/koy-members-stark" }
+koy-sign = { path = "../../crates/koy-sign" }
+alloy = { version = "2", default-features = false, features = ["std", "sol-types", "eip712"] }
 axum = "0.8"
 base64 = "0.22"
 ed25519-dalek = "2"

@@ -1,0 +1,10 @@
+[package]
+name = "koy-sign"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+getrandom = "0.3"
+hex = "0.4"
+slh-dsa = "0.2"

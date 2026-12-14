@@ -84,6 +84,12 @@ export function Note({ tone = "info", title, children, action }: { tone?: keyof 
     </div>
   );
 }
+/** Official logo from docs.pey.mx/brand-assets, meant for checkouts. It says whose API it is, not a partnership. */
+export const PeyMark = () => (
+  <p className="flex items-center justify-center gap-2 text-base text-soft">Con tecnología de
+    <img src="/pey-azul.svg" alt="pey" className="pey-light h-6" /><img src="/pey-blanco.svg" alt="pey" className="pey-dark h-6" />
+  </p>
+);
 /** Rarely needed options, out of the way until asked for. */
 export const More = ({ label = "Más opciones", open, children }: { label?: string; open?: boolean; children: ReactNode }) => <details open={open}><summary>{label}</summary><div className="grid gap-4 pt-2">{children}</div></details>;
 export function Screen({ title, aside, back, children }: { title: string; aside?: ReactNode; back?: string; children: ReactNode }) {

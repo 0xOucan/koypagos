@@ -66,4 +66,6 @@ Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).
 
 MIT o Apache-2.0, a tu elección. Puntos de encuentro © colaboradores de OpenStreetMap, ODbL.
 
-koy. no es un banco ni una institución financiera y no está afiliada a Banco de México ni a Pey.
+Hecho por [@0xoucan](https://x.com/0xoucan).
+
+Los cobros CoDi se generan y confirman con la API de [Pey](https://pey.mx). koy. no es un banco ni una institución financiera y no está afiliada a Banco de México ni a Pey.

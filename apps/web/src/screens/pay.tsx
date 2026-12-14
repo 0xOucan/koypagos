@@ -5,7 +5,7 @@ import { clock, money, now, parseMoney, plainMoney, uid } from "../lib/format";
 import { pos, type Sale, type SaleItem } from "../lib/pos";
 import { celebrate } from "../lib/settings";
 import { refreshSale } from "../lib/settle";
-import { Button, Field, Note, QrImage, Sheet, useAction } from "../ui";
+import { Button, Field, Note, PeyMark, QrImage, Sheet, useAction } from "../ui";
 import type { Checkout, Payment } from "@koy/sdk";
 
 /** Cash or CoDi for a set of items. */
@@ -109,5 +109,6 @@ export function ChargeView({ p, retry, token }: { p: Charge; retry?: React.React
     <Note tone="wait" title="Esperando el pago">{p.mode === "demo" ? "Este QR es de demostración. Ningún banco puede leerlo." : "Abre la app de tu banco, entra a CoDi y escanea el código."} Vence: {clock(p.expiresAt)}</Note>
     {p.mode === "demo" && demoToken && <Button kind="secondary" busy={busy} onClick={() => run(() => api().checkout.simulate(demoToken))}>Simular pago (DEMO)</Button>}
     {error && <Note tone="error">{error}</Note>}
+    <PeyMark />
   </>;
 }

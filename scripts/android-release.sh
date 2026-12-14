@@ -11,6 +11,8 @@ if [ ! -f "$KS" ]; then
    "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KS" -storepass:file "$PASS" -alias koy -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=koy.")
   echo "New signing key at $KS. Back it up: without it, installed apps cannot be updated."
 fi
+# No local paths (they contain the builder's user name) inside the binary.
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$PWD=/koy"$'\x1f'"--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"$'\x1f'"--remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
 export VITE_API_URL=${VITE_API_URL:-https://api.koypagos.xyz/v1}
 (cd apps/android && pnpm tauri android build --apk --target aarch64 --ci)
 IN=$(ls -t apps/android/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk | head -1)

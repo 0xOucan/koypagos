@@ -28,3 +28,5 @@ dt { font: 700 1.35rem/1.2 Urbanist, sans-serif; } dd { margin: 0; color: var(--
 pre { background: #102b29; color: #f6f8f4; padding: 1.25rem; border-radius: 20px; overflow-x: auto; font-size: .95rem; line-height: 1.5; }
 ol li, ul li { margin-bottom: .5rem; max-width: 62ch; }
 footer { border-top: 2px solid var(--line); color: var(--muted); font-size: 1rem; }
+.pey { display: flex; align-items: center; gap: .5rem; } .pey img { height: 1.6rem; display: block; } .pey .pey-dark { display: none; }
+@media (prefers-color-scheme: dark) { .pey .pey-light { display: none; } .pey .pey-dark { display: block; } }

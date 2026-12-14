@@ -46,6 +46,8 @@
   summary::-webkit-details-marker { display: none; }
   summary::before { content: "+"; display: inline-block; width: 1.2em; text-align: center; font-size: 1.4em; }
   details[open] > summary::before { content: "−"; }
+  .pey-dark, :root[data-theme="dark"] .pey-light { display: none; }
+  :root[data-theme="dark"] .pey-dark { display: inline; }
   dialog { margin: auto; color: inherit; }
   dialog::backdrop { background: rgb(8 24 22 / 0.6); }
   /* The native camera renders behind the WebView while scanning. */

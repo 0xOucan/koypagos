@@ -2,7 +2,7 @@
 
 ## Reportar un problema
 
-Usa "Report a vulnerability" en la pestaña Security del repositorio. No abras un issue público ni incluyas datos de otras personas. Es un proyecto sin presupuesto: no hay recompensas.
+Usa "Report a vulnerability" en la pestaña Security del repositorio. Si no puedes, escribe a [@0xoucan](https://x.com/0xoucan) para acordar un canal, sin detalles en público. No abras un issue público ni incluyas datos de otras personas. Es un proyecto sin presupuesto: no hay recompensas.
 
 ## Estado
 

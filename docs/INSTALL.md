@@ -3,6 +3,10 @@
 ## Local
 
 ```bash
+git clone --recurse-submodules https://github.com/0xOucan/koypagos && cd koypagos
+```
+
+```bash
 make setup && make dev
 ```
 

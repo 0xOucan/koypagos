@@ -29,3 +29,4 @@ export const quantity = (milli: number, unit: string) => `${plain(milli, 3)} ${u
 
 /** Half-up, same rule as koy-pos::line_total. BigInt avoids precision loss. */
 export const lineTotal = (price: number, milli: number) => Number((BigInt(price) * BigInt(milli) + 500n) / 1000n);
+export const startOfDay = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return Math.floor(d.getTime() / 1000); };

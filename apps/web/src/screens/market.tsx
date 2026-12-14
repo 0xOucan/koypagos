@@ -7,7 +7,7 @@ import { open as openSecret, seal } from "../lib/contact";
 import { endorse } from "../lib/endorse";
 import { clock, date, money, parseMoney, uid } from "../lib/format";
 import { celebrate } from "../lib/settings";
-import { Button, Check, Choice, Empty, Field, Note, Screen, Select, Sheet, TextArea, useAction, useLoad } from "../ui";
+import { Button, Check, Choice, Empty, Field, More, Note, Screen, Select, Sheet, TextArea, useAction, useLoad } from "../ui";
 import { ChargeView } from "./pay";
 
 export const categories: Record<string, string> = { hogar: "Hogar", ropa: "Ropa", electronica: "Electrónica", bicicletas: "Bicicletas", alimentos: "Alimentos", reparaciones: "Reparaciones", belleza: "Belleza", clases: "Clases", transporte: "Transporte", otros: "Otros" };
@@ -31,10 +31,10 @@ export function Market() {
   return (
     <Screen title="Mercado" aside={<Link to="/mercado/publicar" className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-brand px-5 font-semibold text-on-brand"><Plus aria-hidden />Publicar</Link>}>
       <Field label="¿Qué buscas?" type="search" value={text} onChange={(e) => setText(e.target.value)} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <More label="Filtrar">
         <Choice label="Tipo" value={kind} options={[["", "Todo"], ["GOODS", "Cosas"], ["SERVICES", "Servicios"]]} onChange={setKind} />
         <Select label="Categoría" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Todas</option>{Object.entries(categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
-      </div>
+      </More>
       {error && <Note tone="error" title="No se pudo cargar el mercado" action={<Button kind="secondary" onClick={reload}>Reintentar</Button>}>Necesitas internet. Tu punto de venta sigue funcionando.</Note>}
       {data?.length === 0 && <Empty title="No hay publicaciones así">Cambia los filtros o sé la primera persona en publicar.</Empty>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -102,7 +102,7 @@ export function Publish() {
   const [cents, contactCents] = [parseMoney(price), parseMoney(contact || "0")];
   const set = (c: Partial<NewListing>) => setL({ ...l, ...c });
   return (
-    <Screen title="Publicar">
+    <Screen title="Publicar" back="/mercado">
       <form className="grid max-w-xl gap-4" onSubmit={(e) => { e.preventDefault(); if (cents != null && contactCents != null) void run(async () => {
         const made = await withAccount((c) => c.listings.create({ ...l, priceCentavos: cents, contactPriceCentavos: contactCents }));
         if (photo) { const clean = await cleanPhoto(photo); await withAccount((c) => c.listings.uploadPhoto(made.id, clean)); }
@@ -149,7 +149,7 @@ export function ListingPage() {
   if (!l) return <Screen title="Mercado"><p>Cargando…</p></Screen>;
   const mine = l.accountId === me;
   return (
-    <Screen title={l.title}>
+    <Screen title={l.title} back="/mercado">
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Photo l={l} className="aspect-[4/3] w-full rounded-3xl" />
         <div className="grid gap-4">
@@ -247,7 +247,7 @@ export function Activity() {
   });
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) void reload(); }, 8000); return () => clearInterval(t); }, [reload]);
   return (
-    <Screen title="Actividad">
+    <Screen title="Avisos" back="/mas">
       {error && <Note tone="error">No se pudo cargar. Revisa tu internet.</Note>}
       {(data === null || (data && !data.reveals.length && !data.offers.length)) && <Empty title="Nada por aquí todavía" action={<Link to="/mercado" className="font-semibold text-brand underline underline-offset-4">Ir al mercado</Link>}>Aquí verás tus ofertas y solicitudes de contacto.</Empty>}
       {data && data.reveals.length > 0 && <section className="grid gap-3"><h2 className="text-xl">Contactos</h2>{data.reveals.map((r) => <RevealCard key={r.id} r={r} me={data.me} reload={reload} />)}</section>}
@@ -338,7 +338,7 @@ export function Meet() {
   const [note, setNote] = useState<string>();
   const { busy, error: failed, run, sheet } = useGated();
   return (
-    <Screen title="Puntos de encuentro">
+    <Screen title="Lugares para verse" back="/mas">
       <p className="text-lg">Lugares públicos en Ciudad de México para entregar en persona. Ve de día y avisa a alguien. KOY no garantiza la seguridad de ningún lugar.</p>
       <Note tone="warn">Esta lista viene de OpenStreetMap y todavía no la ha revisado una persona en el lugar.</Note>
       {error && <Note tone="error">No se pudo cargar. Revisa tu internet.</Note>}

@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { pos } from "./pos";
 
-export interface Settings { theme: "system" | "light" | "dark"; contrast: boolean; large: boolean; feedback: boolean; shop: string }
-const defaults: Settings = { theme: "system", contrast: false, large: false, feedback: true, shop: "" };
+export interface Settings { theme: "system" | "light" | "dark"; contrast: boolean; size: "normal" | "large" | "huge"; feedback: boolean; shop: string }
+const defaults: Settings = { theme: "system", contrast: false, size: "large", feedback: true, shop: "" };
 
 interface State extends Settings { set(change: Partial<Settings>): void }
 export const useSettings = create<State>()((set, get) => ({
@@ -20,7 +20,7 @@ function apply() {
   const d = document.documentElement.dataset;
   d.theme = s.theme === "system" ? (dark.matches ? "dark" : "light") : s.theme;
   d.contrast = s.contrast ? "high" : "normal";
-  d.text = s.large ? "large" : "normal";
+  d.text = s.size;
 }
 dark.addEventListener("change", apply);
 export async function loadSettings() {

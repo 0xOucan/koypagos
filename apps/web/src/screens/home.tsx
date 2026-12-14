@@ -1,55 +1,68 @@
-import { Boxes, CalendarCheck, ChartNoAxesColumn, HandCoins, MapPin, ShoppingBasket, Store, type LucideIcon } from "lucide-react";
+import { Boxes, CalendarCheck, HandCoins, MapPin, MessageCircle, Receipt, Settings as SettingsIcon, ShoppingBasket, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Checkout, KeyUsage, Merchant } from "@koy/sdk";
 import { account, api, hasAccount, master, restore, serverUrl, setServer, withAccount } from "../lib/account";
-import { date } from "../lib/format";
-import { native } from "../lib/pos";
+import { date, money, startOfDay } from "../lib/format";
+import { native, pos } from "../lib/pos";
 import { useSettings } from "../lib/settings";
-import { Button, Check, Choice, Field, Note, Screen, Sheet, useAction, useLoad } from "../ui";
+import { Button, Check, Choice, Field, More, Note, Screen, Sheet, useAction, useLoad } from "../ui";
 import { ChargeView } from "./pay";
 
-function Tile({ to, icon: Icon, title, hint }: { to: string; icon: LucideIcon; title: string; hint: string }) {
-  return <Link to={to} className="flex min-h-32 flex-col justify-between rounded-3xl border-2 border-line bg-card p-4 active:border-brand"><Icon aria-hidden className="size-8 text-brand" /><span><span className="block font-brand text-xl font-bold">{title}</span><span className="text-base text-soft">{hint}</span></span></Link>;
+function Big({ to, icon: Icon, title, hint, main }: { to: string; icon: LucideIcon; title: string; hint: string; main?: boolean }) {
+  return (
+    <Link to={to} className={`flex min-h-32 items-center gap-4 rounded-[2rem] p-5 active:translate-y-px ${main ? "bg-brand text-on-brand" : "border-2 border-line bg-card"}`}>
+      <Icon aria-hidden className={`size-12 shrink-0 ${main ? "" : "text-brand"}`} strokeWidth={1.8} />
+      <span className="min-w-0"><span className="block font-brand text-4xl font-extrabold">{title}</span><span className={`block text-lg ${main ? "" : "text-soft"}`}>{hint}</span></span>
+    </Link>
+  );
 }
+/** Three things, all visible without scrolling. Everything else lives in "Más". */
 export function Home() {
   const shop = useSettings((s) => s.shop);
+  const { data: today } = useLoad(async () => (await pos.sales(startOfDay(), startOfDay(1))).filter((x) => x.status === "COMPLETED" && !x.demo).reduce((a, x) => a + x.totalCentavos, 0));
   useEffect(() => { document.title = "koy."; }, []);
   return (
-    <main id="main" className="mx-auto grid w-full max-w-5xl gap-5 px-4 pt-6 pb-32 md:px-8 md:pb-12">
-      <div><h1 className="text-4xl font-extrabold">Hola{shop && `, ${shop}`}.</h1><p className="text-lg text-soft">¿Qué vamos a hacer hoy?</p></div>
-      <Link to="/vender" className="flex min-h-44 items-end justify-between rounded-[2rem] bg-brand p-6 text-on-brand active:translate-y-px">
-        <span><span className="block font-brand text-5xl font-extrabold">Vender</span><span className="text-lg">Escanea o elige productos</span></span><ShoppingBasket aria-hidden className="size-16" strokeWidth={1.6} />
-      </Link>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Tile to="/cobrar" icon={HandCoins} title="Cobrar" hint="Un monto suelto" />
-        <Tile to="/inventario" icon={Boxes} title="Inventario" hint="Productos y precios" />
-        <Tile to="/ventas" icon={ChartNoAxesColumn} title="Mis ventas" hint="Hoy y antes" />
-        <Tile to="/corte" icon={CalendarCheck} title="Corte de caja" hint="Cuenta tu efectivo" />
-        <Tile to="/mercado" icon={Store} title="Mercado" hint="Compra en tu barrio" />
-        <Tile to="/encuentro" icon={MapPin} title="Encuentro" hint="Lugares públicos" />
-      </div>
+    <main id="main" className="mx-auto grid w-full max-w-2xl gap-4 px-4 pt-5 pb-36 md:pb-12">
+      <h1 className="text-4xl font-extrabold">Hola{shop && `, ${shop}`}.</h1>
+      <Big main to="/cobrar" icon={HandCoins} title="Cobrar" hint="Escribe el total" />
+      <Big to="/vender" icon={ShoppingBasket} title="Vender" hint="Elige productos" />
+      <Big to="/ventas" icon={Receipt} title="Ventas" hint={`Hoy: ${money(today ?? 0)}`} />
     </main>
+  );
+}
+const rows: [string, LucideIcon, string, string][] = [
+  ["/inventario", Boxes, "Mis productos", "Precios y cantidad"],
+  ["/corte", CalendarCheck, "Corte de caja", "Contar el dinero"],
+  ["/actividad", MessageCircle, "Avisos", "Ofertas y contactos"],
+  ["/encuentro", MapPin, "Lugares", "Para entregar"],
+  ["/perfil", SettingsIcon, "Ajustes", "Letra y banco"],
+];
+export function MoreMenu() {
+  return (
+    <Screen title="Más">
+      <ul className="grid gap-3">{rows.map(([to, Icon, title, hint]) => <li key={to}><Link to={to} className="flex min-h-24 items-center gap-5 rounded-3xl border-2 border-line bg-card p-5 active:border-brand"><Icon aria-hidden className="size-10 shrink-0 text-brand" /><span className="min-w-0"><span className="block font-brand text-2xl font-bold">{title}</span><span className="text-soft">{hint}</span></span></Link></li>)}</ul>
+    </Screen>
   );
 }
 
 export function Profile() {
   const s = useSettings();
   return (
-    <Screen title="Perfil">
-      <div className="grid items-start gap-6 md:grid-cols-2">
+    <Screen title="Ajustes" back="/mas">
+      <div className="mx-auto grid w-full max-w-2xl gap-5">
         <section className="grid gap-4 rounded-3xl bg-card p-5">
-          <h2 className="text-xl">Pantalla</h2>
-          <Field label="¿Cómo te llamas o cómo se llama tu negocio?" maxLength={40} value={s.shop} onChange={(e) => s.set({ shop: e.target.value })} hint="Solo se guarda en este dispositivo." />
-          <Choice label="Colores" value={s.theme} options={[["system", "Auto"], ["light", "Claro"], ["dark", "Oscuro"]]} onChange={(theme) => s.set({ theme })} />
-          <Check label="Letra grande" checked={s.large} onChange={(e) => s.set({ large: e.target.checked })} />
-          <Check label="Alto contraste" checked={s.contrast} onChange={(e) => s.set({ contrast: e.target.checked })} />
-          <Check label="Sonido y vibración al cobrar" checked={s.feedback} onChange={(e) => s.set({ feedback: e.target.checked })} />
+          <Choice label="Tamaño de la letra" value={s.size} options={[["normal", "Normal"], ["large", "Grande"], ["huge", "Muy grande"]]} onChange={(size) => s.set({ size })} />
+          <Field label="¿Cómo te llamas?" maxLength={40} value={s.shop} onChange={(e) => s.set({ shop: e.target.value })} hint="O el nombre de tu negocio. Solo se guarda aquí." autoComplete="off" />
+          <More>
+            <Choice label="Colores" value={s.theme} options={[["system", "Auto"], ["light", "Claro"], ["dark", "Oscuro"]]} onChange={(theme) => s.set({ theme })} />
+            <Check label="Más contraste" checked={s.contrast} onChange={(e) => s.set({ contrast: e.target.checked })} />
+            <Check label="Sonar y vibrar al cobrar" checked={s.feedback} onChange={(e) => s.set({ feedback: e.target.checked })} />
+          </More>
         </section>
         <Receiving />
         <Backup />
-        <Developers />
-        <Server />
+        <More label="Opciones avanzadas"><Developers /><Server /></More>
       </div>
     </Screen>
   );

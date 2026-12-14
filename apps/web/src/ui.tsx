@@ -1,7 +1,8 @@
-import { CircleAlert, CircleCheck, Clock, Info, ScanBarcode, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CircleAlert, CircleCheck, Clock, Info, ScanBarcode, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import QR from "qrcode";
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router";
 import { native, scanNative, scanVideo, type Scan } from "./lib/scan";
 
 type Kind = "primary" | "secondary" | "plain" | "danger";
@@ -58,9 +59,9 @@ export function Choice<const T extends string>({ label, value, options, onChange
   return (
     <fieldset>
       <legend className="mb-1.5 font-semibold">{label}</legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl border-2 border-line bg-card p-1">
+      <div className="flex flex-wrap gap-1 rounded-2xl border-2 border-line bg-card p-1">
         {options.map(([v, text]) => (
-          <label key={v} className="grid min-h-14 cursor-pointer place-items-center rounded-xl px-2 text-center font-semibold has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-3 has-focus-visible:outline-brand">
+          <label key={v} className="grid min-h-14 min-w-fit flex-1 cursor-pointer place-items-center rounded-xl px-3 text-center font-semibold has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-3 has-focus-visible:outline-brand">
             <input type="radio" name={name} className="sr-only" checked={v === value} onChange={() => onChange(v)} />{text}
           </label>
         ))}
@@ -83,11 +84,14 @@ export function Note({ tone = "info", title, children, action }: { tone?: keyof 
     </div>
   );
 }
-export function Screen({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+/** Rarely needed options, out of the way until asked for. */
+export const More = ({ label = "Más opciones", open, children }: { label?: string; open?: boolean; children: ReactNode }) => <details open={open}><summary>{label}</summary><div className="grid gap-4 pt-2">{children}</div></details>;
+export function Screen({ title, aside, back, children }: { title: string; aside?: ReactNode; back?: string; children: ReactNode }) {
   useEffect(() => { document.title = `${title} · koy.`; }, [title]);
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-5 pb-32 md:px-8 md:pb-12">
-      <header className="mb-5 flex min-h-14 items-center justify-between gap-3"><h1 className="text-3xl">{title}</h1>{aside}</header>
+    <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-5 pb-56 md:px-8 md:pb-12">
+      {back && <Link to={back} className="-mt-2 inline-flex min-h-14 items-center gap-2 text-lg font-semibold text-brand"><ArrowLeft aria-hidden className="size-7" />Regresar</Link>}
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl">{title}</h1>{aside}</header>
       <div className="grid gap-5">{children}</div>
     </main>
   );
@@ -100,6 +104,16 @@ export function Sheet({ title, onClose, children }: { title: string; onClose(): 
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  // Android's Back button walks the history, so an open sheet is one step in it.
+  useEffect(() => {
+    const mine = () => (history.state as { sheet?: string } | null)?.sheet === id;
+    const pushed = setTimeout(() => history.pushState({ ...history.state, sheet: id }, ""));
+    const onPop = () => { if (!mine()) close.current(); };
+    addEventListener("popstate", onPop);
+    return () => { clearTimeout(pushed); removeEventListener("popstate", onPop); if (mine()) history.back(); };
+  }, [id]);
   return createPortal(
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} className="w-[min(34rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl bg-page p-5">
       <div className="mb-4 flex items-center justify-between gap-3"><h2 id={id} className="text-2xl">{title}</h2><IconButton icon={X} label="Cerrar" onClick={onClose} /></div>

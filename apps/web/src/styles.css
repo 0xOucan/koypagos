@@ -22,7 +22,7 @@
   --page: #f6f8f4; --card: #ffffff; --ink: #173d34; --soft: #52675f; --line: #d5ddd4;
   --brand: #17634c; --on-brand: #ffffff; --lime: #b9f68b; --danger: #a3271f; --warn: #ffe9b0; --on-warn: #4a3500;
   color-scheme: light;
-  font-size: 17px;
+  font-size: 18px;
 }
 :root[data-theme="dark"] {
   --page: #102b29; --card: #1c3b36; --ink: #f6f8f4; --soft: #b4c7bd; --line: #38594f;
@@ -31,7 +31,8 @@
 }
 :root[data-contrast="high"] { --page: #ffffff; --ink: #000000; --soft: #1f2f29; --line: #000000; --brand: #0b4434; }
 :root[data-contrast="high"][data-theme="dark"] { --page: #000000; --card: #0a0f0d; --ink: #ffffff; --soft: #e6efe9; --line: #ffffff; --brand: #cfffa6; }
-:root[data-text="large"] { font-size: 21px; }
+:root[data-text="large"] { font-size: 22px; }
+:root[data-text="huge"] { font-size: 26px; }
 
 @layer base {
   body { background: var(--page); color: var(--ink); font-family: var(--font-sans); line-height: 1.45; -webkit-tap-highlight-color: transparent; }
@@ -40,6 +41,11 @@
   button:not(:disabled) { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   input, select, textarea { color: inherit; font: inherit; }
+  h1, h2, h3, p, span, label, button { overflow-wrap: break-word; }
+  summary { display: flex; min-height: 3.5rem; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color: var(--brand); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: inline-block; width: 1.2em; text-align: center; font-size: 1.4em; }
+  details[open] > summary::before { content: "−"; }
   dialog { margin: auto; color: inherit; }
   dialog::backdrop { background: rgb(8 24 22 / 0.6); }
   /* The native camera renders behind the WebView while scanning. */

@@ -11,8 +11,8 @@ async function addProduct(page: Page, name: string, price: string, stock: string
   const d = page.getByRole("dialog");
   await d.getByLabel("Nombre").fill(name);
   await d.getByLabel("Precio").fill(price);
-  await d.getByLabel("Existencias").fill(stock);
-  if (barcode) await d.getByLabel("Código de barras").fill(barcode);
+  await d.getByLabel("¿Cuántos tienes?").fill(stock);
+  if (barcode) { await d.getByText("Más opciones").click(); await d.getByLabel("Código de barras").fill(barcode); }
   await d.getByRole("button", { name: "Guardar" }).click();
   await expect(d).toBeHidden();
 }
@@ -46,7 +46,7 @@ test("vende en efectivo sin internet y conserva todo al reiniciar", async ({ pag
   // A USB scanner types the code and presses Enter.
   const search = page.getByLabel("Buscar producto o código");
   for (let i = 0; i < 2; i++) { await search.fill("7501055300075"); await search.press("Enter"); }
-  await page.getByRole("button", { name: "Cobrar", exact: true }).click();
+  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
   await page.getByRole("button", { name: "Efectivo" }).click();
   await page.getByRole("button", { name: "$50.00" }).click();
   await page.getByRole("button", { name: "Terminar venta" }).click();
@@ -60,12 +60,12 @@ test("vende en efectivo sin internet y conserva todo al reiniciar", async ({ pag
 
 test("cobra con CoDi, descuenta una vez y recupera un pago tras cerrar la app", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("DEMO: los pagos son simulados")).toBeVisible();
+  await expect(page.getByText("DEMO: no se mueve dinero")).toBeVisible();
   await register(page);
   await addProduct(page, "Pan dulce", "12", "20");
   await page.goto("/vender");
   await page.getByRole("button", { name: /Pan dulce/ }).click();
-  await page.getByRole("button", { name: "Cobrar", exact: true }).click();
+  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
   await page.getByRole("button", { name: "CoDi con QR" }).click();
   await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
   await shot(page, "codi");
@@ -76,7 +76,7 @@ test("cobra con CoDi, descuenta una vez y recupera un pago tras cerrar la app", 
 
   // Second sale: the app closes before the confirmation arrives.
   await page.getByRole("button", { name: /Pan dulce/ }).click();
-  await page.getByRole("button", { name: "Cobrar", exact: true }).click();
+  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
   const created = page.waitForResponse((r) => r.url().endsWith("/v1/payments") && r.request().method() === "POST");
   await page.getByRole("button", { name: "CoDi con QR" }).click();
   const { checkoutToken } = await (await created).json();
@@ -139,15 +139,38 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await expect(b.getByText("5.0 de 5")).toBeVisible();
 });
 
+test("Atrás cierra la ventana abierta sin salir de la pantalla", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Cobrar/ }).click();
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  for (const close of [() => page.goBack(), () => page.getByRole("button", { name: "Cerrar" }).click()]) {
+    await page.getByRole("button", { name: "Cobrar", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.waitForFunction(() => history.state?.sheet);
+    await close();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page).toHaveURL(/\/cobrar$/);
+  }
+  await page.waitForFunction(() => !history.state?.sheet);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+});
+
 for (const theme of ["light", "dark"] as const) {
   test(`accesibilidad WCAG AA, tema ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    for (const [path, name] of [["/", "inicio"], ["/vender", "vender"], ["/cobrar", "cobrar"], ["/inventario", "inventario"], ["/ventas", "ventas"], ["/corte", "corte"], ["/mercado", "mercado"], ["/mercado/publicar", "publicar"], ["/encuentro", "encuentro"], ["/actividad", "actividad"], ["/perfil", "perfil"]] as const) {
+    for (const [path, name] of [["/", "inicio"], ["/vender", "vender"], ["/cobrar", "cobrar"], ["/inventario", "inventario"], ["/ventas", "ventas"], ["/corte", "corte"], ["/mercado", "mercado"], ["/mercado/publicar", "publicar"], ["/encuentro", "encuentro"], ["/actividad", "actividad"], ["/perfil", "perfil"], ["/mas", "mas"]] as const) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(r.violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+      // The smallest common phone with the largest text.
+      const size = page.viewportSize()!;
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.evaluate(() => { document.documentElement.dataset.text = "huge"; });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} overflows`).toBe(true);
+      await page.evaluate(() => { document.documentElement.dataset.text = "large"; });
+      await page.setViewportSize(size);
       await shot(page, `${name}-${theme}`);
     }
   });

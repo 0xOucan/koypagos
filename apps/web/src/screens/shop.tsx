@@ -1,9 +1,10 @@
 import { Minus, Plus, Star, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { clock, date, lineTotal, money, now, parseMoney, parseQuantity, plain, plainMoney, quantity, uid } from "../lib/format";
+import { clock, date, lineTotal, money, now, parseMoney, parseQuantity, plain, plainMoney, quantity, startOfDay, uid } from "../lib/format";
+import { Link } from "react-router";
 import { native, pos, type Product, type Sale, type SaleItem } from "../lib/pos";
 import { refreshSale } from "../lib/settle";
-import { Button, Check, Choice, Empty, Field, IconButton, Note, ScanButton, Screen, Sheet, useAction, useLoad } from "../ui";
+import { Button, Check, Choice, Empty, Field, IconButton, More, Note, ScanButton, Screen, Sheet, useAction, useLoad } from "../ui";
 import { PaySheet } from "./pay";
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -34,15 +35,15 @@ export function Sell() {
   };
 
   return (
-    <Screen title="Vender">
+    <Screen title="Vender" back="/">
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         <section aria-label="Productos" className="grid gap-4">
-          <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); const q = query.trim(); if (/^\d{6,14}$/.test(q)) { byCode(q); setQuery(""); } else if (shown.length === 1) add(shown[0]!); }}>
+          {products.length > 0 && <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); const q = query.trim(); if (/^\d{6,14}$/.test(q)) { byCode(q); setQuery(""); } else if (shown.length === 1) add(shown[0]!); }}>
             <Field label="Buscar producto o código" type="search" className="flex-1" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
             <ScanButton onCode={byCode} />
-          </form>
-          {missing && <Note tone="warn" title="Ese código no está en tu inventario">Código {missing}. Agrégalo en Inventario o usa Cobrar para poner el monto.</Note>}
-          {products.length === 0 ? <Empty title="Aún no tienes productos">Agrégalos en Inventario. Para cobrar ya, usa “Cobrar” y escribe el monto.</Empty> : (
+          </form>}
+          {missing && <Note tone="warn" title="Ese código no está en tu inventario">Código {missing}. Agrégalo en Mis productos.</Note>}
+          {products.length === 0 ? <Empty title="Aún no tienes productos" action={<Link to="/inventario" className="inline-flex min-h-16 items-center gap-3 rounded-2xl bg-brand px-6 text-lg font-semibold text-on-brand"><Plus aria-hidden />Agregar</Link>}>Agrégalos una vez y después solo tócalos para vender.</Empty> : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {shown.map((p) => (
                 <li key={p.id}>
@@ -56,9 +57,8 @@ export function Sell() {
           )}
           {products.length > 0 && shown.length === 0 && <p className="text-soft">Nada coincide con “{query}”.</p>}
         </section>
-        <section aria-label="Cuenta" className="rounded-3xl bg-card p-4 lg:sticky lg:top-6">
+        {cart.length > 0 && <section aria-label="Cuenta" className="rounded-3xl bg-card p-4 lg:sticky lg:top-6">
           <h2 className="mb-2 text-xl">Cuenta</h2>
-          {cart.length === 0 && <p className="text-soft">Toca un producto o escanea su código.</p>}
           <ul className="divide-y-2 divide-line">
             {cart.map((i) => {
               const unit = find(i.productId)?.unit ?? "pza";
@@ -76,9 +76,9 @@ export function Sell() {
           </ul>
           <div className="mt-3 grid gap-3">
             <p className="flex items-baseline justify-between" aria-live="polite"><span className="text-lg">Total</span><strong className="font-brand text-4xl tabular-nums">{money(total)}</strong></p>
-            <Button disabled={total <= 0} onClick={() => setPaying(true)} className="min-h-18 text-xl">Cobrar</Button>
+            <div className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0"><Button disabled={total <= 0} onClick={() => setPaying(true)} className="min-h-20 w-full text-2xl">Cobrar {money(total)}</Button></div>
           </div>
-        </section>
+        </section>}
       </div>
       {editing && <QuantitySheet item={editing} unit={find(editing.productId)?.unit ?? "pza"} onClose={() => setEditing(undefined)} onSave={(m) => { change(editing.productId!, m); setEditing(undefined); }} />}
       {paying && <PaySheet items={cart} total={total} onClose={() => setPaying(false)} onPaid={() => { setPaying(false); setCart([]); void reload(); }} />}
@@ -106,12 +106,12 @@ export function Charge() {
   const total = Number(digits || "0");
   const press = (k: string) => setDigits((d) => (k === "←" ? d.slice(0, -1) : `${d}${k}`.replace(/^0+/, "").slice(0, 8)));
   return (
-    <Screen title="Cobrar un monto">
-      <div className="mx-auto grid w-full max-w-md gap-5">
+    <Screen title="¿Cuánto es?" back="/">
+      <div className="mx-auto grid w-full max-w-md gap-3">
         <output aria-live="polite" className="text-center font-brand text-6xl font-extrabold tabular-nums">{money(total)}</output>
-        <div className="grid grid-cols-3 gap-3">{["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "←"].map((k) => <Button key={k} kind="secondary" className="text-2xl" aria-label={k === "←" ? "Borrar" : k} onClick={() => press(k)}>{k}</Button>)}</div>
-        <Field label="Concepto (opcional)" maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} placeholder="Venta" />
-        <Button disabled={total <= 0} className="text-xl" onClick={() => setPaying(true)}>Cobrar {money(total)}</Button>
+        <div className="grid grid-cols-3 gap-2">{["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "←"].map((k) => <Button key={k} kind="secondary" className="px-0 text-3xl" aria-label={k === "←" ? "Borrar" : k} onClick={() => press(k)}>{k}</Button>)}</div>
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0"><Button disabled={total <= 0} className="min-h-18 w-full text-2xl" onClick={() => setPaying(true)}>Cobrar</Button></div>
+        <More label="Escribir qué vendiste"><Field label="Concepto" maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} placeholder="Venta" /></More>
       </div>
       {paying && <PaySheet total={total} items={[{ productId: null, name: concept.trim() || "Venta", unitPriceCentavos: total, quantityMilli: 1000, lineCentavos: 0 }]} onClose={() => setPaying(false)} onPaid={() => { setPaying(false); setDigits(""); setConcept(""); }} />}
     </Screen>
@@ -125,7 +125,7 @@ export function Inventory() {
   const [query, setQuery] = useState("");
   const scanned = (code: string) => setEditing(products?.find((p) => p.barcode === code) ?? blank(code));
   return (
-    <Screen title="Inventario" aside={<Button onClick={() => setEditing(blank())}><Plus aria-hidden />Agregar</Button>}>
+    <Screen title="Mis productos" back="/mas" aside={<Button onClick={() => setEditing(blank())}><Plus aria-hidden />Agregar</Button>}>
       <div className="flex items-end gap-3"><Field label="Buscar" type="search" className="flex-1" value={query} onChange={(e) => setQuery(e.target.value)} /><ScanButton onCode={scanned} /></div>
       {products?.length === 0 && <Empty title="Empieza con un producto">Escanea su código de barras o agrégalo a mano. Todo se guarda en este dispositivo, sin internet.</Empty>}
       <ul className="grid gap-2">
@@ -153,13 +153,15 @@ function ProductSheet({ product, existing, onClose, onDone }: { product: Product
     <Sheet title={existing ? "Editar producto" : "Producto nuevo"} onClose={onClose}>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (cents != null && milli != null) void run(async () => { await pos.saveProduct({ ...p, priceCentavos: cents, stockMilli: milli }, now()); onDone(); }); }}>
         <Field label="Nombre" required maxLength={80} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
-        <Choice label="Se vende por" value={p.unit} options={[["pza", "Pieza"], ["kg", "Kilo"], ["l", "Litro"]]} onChange={(unit) => setP({ ...p, unit })} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-4">
           <Field label="Precio" required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={price && cents == null ? "Precio inválido" : null} />
-          <Field label="Existencias" inputMode="decimal" value={stock} onChange={(e) => setStock(e.target.value)} error={milli == null ? "Cantidad inválida" : null} />
+          <Field label="¿Cuántos tienes?" inputMode="decimal" value={stock} onChange={(e) => setStock(e.target.value)} error={milli == null ? "Cantidad inválida" : null} />
         </div>
-        <div className="flex items-end gap-3"><Field label="Código de barras (opcional)" className="flex-1" inputMode="numeric" value={p.barcode ?? ""} onChange={(e) => setP({ ...p, barcode: e.target.value || null })} /><ScanButton onCode={(barcode) => setP((x) => ({ ...x, barcode }))} /></div>
+        <More open={existing || !!product.barcode}>
+        <Choice label="Se vende por" value={p.unit} options={[["pza", "Pieza"], ["kg", "Kilo"], ["l", "Litro"]]} onChange={(unit) => setP({ ...p, unit })} />
+        <div className="flex items-end gap-3"><Field label="Código de barras" className="flex-1" inputMode="numeric" value={p.barcode ?? ""} onChange={(e) => setP({ ...p, barcode: e.target.value || null })} /><ScanButton onCode={(barcode) => setP((x) => ({ ...x, barcode }))} /></div>
         <Check label="Favorito" hint="Aparece primero al vender" checked={p.favorite} onChange={(e) => setP({ ...p, favorite: e.target.checked })} />
+        </More>
         {error && <Note tone="error">{error}</Note>}
         <Button type="submit" busy={busy} disabled={cents == null || milli == null}>Guardar</Button>
         {existing && <Button kind="danger" onClick={() => run(async () => { await pos.archiveProduct(p.id); onDone(); })}>Quitar del inventario</Button>}
@@ -168,7 +170,6 @@ function ProductSheet({ product, existing, onClose, onDone }: { product: Product
   );
 }
 
-const startOfDay = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return Math.floor(d.getTime() / 1000); };
 const saleStatus = { PENDING: "Pendiente de pago", COMPLETED: "Pagada", CANCELLED: "No se completó" } as const;
 export function Sales() {
   const [range, setRange] = useState<"1" | "7" | "30">("1");
@@ -177,7 +178,7 @@ export function Sales() {
   const paid = useMemo(() => (sales ?? []).filter((s) => s.status === "COMPLETED" && !s.demo), [sales]);
   const sum = (m?: string) => paid.filter((s) => !m || s.method === m).reduce((a, s) => a + s.totalCentavos, 0);
   return (
-    <Screen title="Mis ventas">
+    <Screen title="Mis ventas" back="/">
       <Choice label="Periodo" value={range} options={[["1", "Hoy"], ["7", "7 días"], ["30", "30 días"]]} onChange={setRange} />
       <section aria-label="Resumen" className="rounded-3xl bg-brand p-5 text-on-brand">
         <p>{paid.length} {paid.length === 1 ? "venta" : "ventas"}</p><p className="font-brand text-5xl font-extrabold tabular-nums">{money(sum())}</p>
@@ -234,7 +235,7 @@ export function CashUp() {
     setText(""); await reload();
   });
   return (
-    <Screen title="Corte de caja">
+    <Screen title="Corte de caja" back="/mas">
       {closed && <Note tone={closed.diff === 0 ? "ok" : "warn"} title={closed.diff === 0 ? "La caja cuadra" : closed.diff > 0 ? `Sobran ${money(closed.diff)}` : `Faltan ${money(-closed.diff)}`}>Debía haber {money(closed.expected)}.</Note>}
       <form className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         {session ? <p className="text-lg">Caja abierta el {date(session.openedAt)} a las {clock(session.openedAt)} con {money(session.openingCentavos)}. Cuenta el efectivo y escribe el total.</p> : <p className="text-lg">Escribe con cuánto efectivo empiezas el día.</p>}

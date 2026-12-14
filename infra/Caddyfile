@@ -23,7 +23,7 @@
 	handle /openapi.json {
 		reverse_proxy api:8080
 	}
-	redir /abrir https://app.{$KOY_DOMAIN}
+	redir /abrir https://app.{$KOY_DOMAIN}/mercado
 	handle_path /descargas/* {
 		root * /srv/downloads
 		header *.apk Content-Type application/vnd.android.package-archive

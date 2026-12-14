@@ -137,7 +137,17 @@ export function QrImage({ value, label }: { value: string; label: string }) {
   const [svg, setSvg] = useState("");
   useEffect(() => { void QR.toString(value, { type: "svg", errorCorrectionLevel: "M", margin: 4, color: { dark: "#000000", light: "#ffffff" } }).then(setSvg); }, [value]);
   // The markup is produced locally by the QR library from encoded modules, not from the text.
-  return <div role="img" aria-label={label} className="mx-auto w-full max-w-80 overflow-hidden rounded-2xl bg-white" dangerouslySetInnerHTML={{ __html: svg }} />;
+  const save = async () => {
+    const a = document.createElement("a");
+    a.href = await QR.toDataURL(value, { errorCorrectionLevel: "M", margin: 4, width: 1024 });
+    a.download = "koy-codi.png";
+    a.click();
+  };
+  return <>
+    <div role="img" aria-label={label} className="mx-auto w-full max-w-80 overflow-hidden rounded-2xl bg-white" dangerouslySetInnerHTML={{ __html: svg }} />
+    {/* Someone browsing on the phone they pay with cannot scan their own screen. */}
+    {!native && <Button kind="plain" onClick={() => void save()}>Guardar QR como imagen</Button>}
+  </>;
 }
 
 /** Loads async data and keeps the last good value while refreshing. */

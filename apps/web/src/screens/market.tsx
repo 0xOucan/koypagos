@@ -129,6 +129,7 @@ const facts: Record<string, [string, string]> = { CONTACT_REVEALED: ["contacto c
 function Reputation({ id }: { id: string }) {
   const { data: r } = useLoad(() => api().reputation.get(id), [id]);
   if (!r) return null;
+  const tx = r.events.find((e) => e.txHash)?.txHash;
   const entries = Object.entries(r.counts).filter(([k]) => k !== "REVIEW_RECEIVED");
   return (
     <section className="rounded-3xl bg-card p-5">
@@ -136,6 +137,7 @@ function Reputation({ id }: { id: string }) {
       {r.averageRating != null ? <p className="mt-2 text-lg"><strong>{r.averageRating.toFixed(1)} de 5</strong> en {r.reviews} {r.reviews === 1 ? "opinión" : "opiniones"}</p> : <p className="mt-2 text-soft">Todavía no tiene opiniones.</p>}
       <ul className="mt-2">{entries.map(([k, n]) => <li key={k} className={k === "UNRESOLVED_REQUEST" ? "font-semibold text-danger" : ""}>{n} {facts[k]?.[n === 1 ? 0 : 1]}</li>)}</ul>
       {r.recentReviews.filter((x) => x.comment).slice(0, 3).map((x, i) => <blockquote key={i} className="mt-3 border-t-2 border-line pt-3">“{x.comment}” <span className="text-soft">{x.rating} de 5, {date(x.createdAt)}</span></blockquote>)}
+      {tx && <a className="mt-3 inline-flex min-h-11 items-center underline" href={`https://sepolia.basescan.org/tx/${tx}`} target="_blank" rel="noreferrer">Ver el último registro en blockchain</a>}
     </section>
   );
 }

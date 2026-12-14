@@ -1,29 +1,32 @@
 /**
- * Seller for the public trial: publishes one listing and answers paid contact
+ * Seller for the public trial: publishes a few listings and answers paid contact
  * requests with a made-up phone number, so anyone can see the whole flow.
  * It uses the same public API and the same encryption as the app.
  *
  * KOY_API      https://api.example.mx/v1
  * KOY_SELLER   64 hex characters, the account's backup key
- * KOY_PHOTO    optional path to the listing photo
+ * KOY_PHOTOS   optional folder with the listing photos
  * `node seller.mjs id` prints the account id and exits.
  */
 import { readFile } from "node:fs/promises";
 import { openAccount, sealContact, verifyKey } from "@koy/crypto";
 import { KoyApiError, KoyClient } from "@koy/sdk";
 
-const { KOY_API, KOY_SELLER, KOY_PHOTO } = process.env;
+const { KOY_API, KOY_SELLER, KOY_PHOTOS } = process.env;
 if (!/^[0-9a-f]{64}$/.test(KOY_SELLER ?? "")) throw new Error("KOY_SELLER must be 64 hex characters");
 const me = openAccount(KOY_SELLER);
 if (process.argv[2] === "id") { console.log(me.id); process.exit(0); }
 
 const FAKE_CONTACT = { PHONE: "55 0000 0000 (número ficticio de prueba)", BUSINESS_ADDRESS: "Calle de Prueba 123 (dirección ficticia)" };
-const LISTING = {
-  kind: "SERVICES",
-  title: "Arreglo tu bici a domicilio (anuncio de prueba)",
-  description: "Frenos, cambios y parches. Este anuncio es de koy. y sirve para probar el flujo con dinero real: pagas un centavo con CoDi y recibes un contacto ficticio cifrado en unos segundos. El centavo va a la cuenta de pruebas de Pey y no se devuelve.",
-  category: "bicicletas", priceCentavos: 12000, area: "Narvarte", contactPriceCentavos: 1,
-};
+const NOTE = " Es un anuncio de prueba de koy.: pagas un centavo real con CoDi y recibes un contacto ficticio, cifrado, en unos segundos. El centavo va a la cuenta de pruebas de Pey y no se devuelve.";
+const listing = (photo, title, description, rest) => [photo, { kind: "SERVICES", contactPriceCentavos: 1, ...rest, title: `${title} (anuncio de prueba)`, description: description + NOTE }];
+// Published oldest first, so the first one ends at the bottom of the market.
+const LISTINGS = [
+  listing("macetas", "Macetas de barro pintadas", "Hechas y pintadas a mano, tres tamaños.", { kind: "GOODS", condition: "NEW", category: "hogar", priceCentavos: 9000, area: "Coyoacán" }),
+  listing("guitarra", "Clases de guitarra para empezar", "Una hora, a tu ritmo. Te presto guitarra.", { category: "clases", priceCentavos: 15000, area: "Roma Sur" }),
+  listing("tamales", "Tamales por encargo", "Verdes, de mole y de rajas. Con un día de aviso.", { category: "alimentos", priceCentavos: 1800, area: "Narvarte" }),
+  listing("bici", "Arreglo tu bici a domicilio", "Frenos, cambios y parches.", { category: "bicicletas", priceCentavos: 12000, area: "Narvarte" }),
+];
 
 let token;
 const koy = new KoyClient({ baseUrl: KOY_API, apiKey: () => token });
@@ -36,11 +39,12 @@ async function signIn() {
 
 let published = false;
 async function publish() {
-  const mine = (await koy.listings.list({ seller: me.id })).length > 0;
-  if (!mine) {
-    const l = await koy.listings.create(LISTING);
-    if (KOY_PHOTO) await koy.listings.uploadPhoto(l.id, new Blob([await readFile(KOY_PHOTO)]));
-    console.log("published", l.id);
+  const mine = new Set((await koy.listings.list({ seller: me.id })).map((l) => l.title));
+  for (const [photo, l] of LISTINGS) {
+    if (mine.has(l.title)) continue;
+    const { id } = await koy.listings.create(l);
+    if (KOY_PHOTOS) await koy.listings.uploadPhoto(id, new Blob([await readFile(`${KOY_PHOTOS}/${photo}.png`)]));
+    console.log("published", id);
   }
   published = true;
 }

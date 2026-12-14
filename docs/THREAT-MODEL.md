@@ -17,7 +17,7 @@ Qué protegemos, en orden: dinero del comerciante, contactos de las personas, hi
 | Saber quién respaldó un lugar | Prueba ZK, petición sin sesión | Sí | La API ve la dirección IP; con pocos miembros se puede adivinar |
 | Relayer comprometido | Tareas con formato fijo, firma del emisor, topes de gasto | Sí | Pierde el saldo de gas; puede demorar envíos |
 | Llave del emisor robada | El dueño la retira y pausa | Contrato sí, simulacro no | Hechos falsos hasta el retiro |
-| Teléfono perdido | Aislamiento de Android, clave en Keystore | Falta probar en equipo | Con el teléfono desbloqueado se ve todo |
+| Teléfono perdido | Aislamiento de Android, clave en Keystore | Keystore en emulador | Con el teléfono desbloqueado se ve todo |
 | XSS en la PWA | CSP estricta, sin HTML de usuarios, sin terceros | CSP activa en las pruebas | La clave está en el navegador |
 | Ubicación en fotos | Se recodifica en el dispositivo y en el servidor | Servidor sí | Lo que se ve en la foto |
 | Abuso de la API | Límite por dirección y por llave, tamaños máximos | Parcial | Ataques distribuidos |

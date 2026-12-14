@@ -12,7 +12,7 @@ La referencia completa está en `/docs` de cada servidor y el contrato en `/open
 
 ## Obtener una llave
 
-En la app: Perfil, registra tu cuenta en "Cobrar con CoDi" y luego "Conectar otro sistema". Se muestra una vez.
+En la app: Más, Ajustes. Registra tu cuenta en "Cobrar con CoDi" y luego abre Opciones avanzadas, "Conectar otro sistema". Se muestra una vez.
 
 ## TypeScript
 

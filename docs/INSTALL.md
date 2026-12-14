@@ -17,7 +17,7 @@ make android-release    # APK firmado en release/ con SHA256SUMS
 
 Variables: `ANDROID_HOME`, `NDK_HOME`, `JAVA_HOME`. La primera vez se crea la llave de firma en `~/.config/koy-release/`. **Respáldala:** sin ella no se pueden actualizar las apps ya instaladas.
 
-El APK necesita la dirección de tu API. Fíjala al compilar con `VITE_API_URL=https://api.tu-dominio/v1 make android-release`, o en la app en Perfil, Servidor. El APK de producción solo acepta HTTPS.
+El APK necesita la dirección de tu API. `make android-release` usa `https://api.koypagos.xyz/v1`; cámbiala con `VITE_API_URL=...` al compilar, o en la app en Ajustes, Opciones avanzadas. El APK de producción solo acepta HTTPS.
 
 Con un teléfono por USB y el APK de depuración:
 

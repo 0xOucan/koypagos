@@ -7,7 +7,8 @@ El detalle de pruebas está en [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md). Lo 
 - [x] Punto de venta: productos, existencias, efectivo, cambio, corte de caja, exportar ventas (web)
 - [x] Uso sin internet en PWA
 - [x] APK firmado
-- [ ] APK probado en un teléfono: instalación, escáner, Keystore, TalkBack
+- [x] APK probado en emulador: venta, reinicio, Keystore, botón Atrás
+- [ ] APK probado en un teléfono: escáner con cámara, TalkBack
 - [x] Cobro CoDi: creación, webhook firmado, conciliación, recuperación (con Pey simulado)
 - [ ] Cobro CoDi real
 - [x] API REST, OpenAPI, SDK de TypeScript y ejemplos

@@ -32,9 +32,7 @@ contract KoyAttestations is KoyIssuers {
     mapping(bytes32 uid => address) public issuerOf;
     mapping(bytes32 uid => bool) public isRevoked;
 
-    event Attested(
-        bytes32 indexed uid, bytes32 indexed subject, Kind indexed kind, uint64 issuedAt, address issuer
-    );
+    event Attested(bytes32 indexed uid, bytes32 indexed subject, Kind indexed kind, uint64 issuedAt, address issuer);
     event Revoked(bytes32 indexed uid, address issuer);
 
     error AlreadyAttested(bytes32 uid);

@@ -66,8 +66,7 @@ contract KoyAttestationsTest is Signs {
     function testFuzz_anyoneCanSubmitASignedFactExactlyOnce(address caller, bytes32 uid, bytes32 subject, uint8 kind)
         public
     {
-        K.Attestation memory a =
-            K.Attestation(uid, subject, K.Kind(bound(kind, 0, 5)), uint64(block.timestamp));
+        K.Attestation memory a = K.Attestation(uid, subject, K.Kind(bound(kind, 0, 5)), uint64(block.timestamp));
         bytes memory sig = signed(a);
         vm.expectEmit(address(k));
         emit K.Attested(uid, subject, a.kind, a.issuedAt, issuer);

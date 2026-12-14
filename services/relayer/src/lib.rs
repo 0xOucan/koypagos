@@ -14,6 +14,7 @@ use store::Store;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase", deny_unknown_fields)]
+#[allow(clippy::large_enum_variant)] // handled one at a time, never stored in bulk
 pub enum Job {
     Attest { id: B256, subject: B256, event_kind: u8, issued_at: u64, signature: String },
     AddMember { id: B256, commitment: U256, signature: String },

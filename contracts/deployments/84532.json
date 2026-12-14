@@ -1,15 +1,15 @@
 {
   "chainId": 84532,
   "network": "Base Sepolia",
-  "KoyAttestations": "0x08Bee5A85aEbEA288E386f1bd1c4685db2cAb4E0",
-  "KoyMembers": "0xf322B30d8430dabB902351cfC0C76C62CAc3aa1c",
+  "KoyAttestations": "0x874E937ED59a7Abddb1CaF1a32aE5bbF66764969",
+  "KoyMembers": "0x77A3DF7eC87752438aEC61c78e18Ef0d0e2406dd",
   "semaphore": "0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245",
   "owner": "0x4B88263702831821e77A08d7421520cD91b3Ec7B",
   "attester": "0x3dCa98394a3B5a5f0EfA4d7470E1E66026aeEaBc",
   "relayer": "0x9170EF3559B83e7Bd1Cb2F7d6a33C287B6eD3b44",
   "transactions": [
-    "0x3e48fe6a3755190737b7377e175f521bcdef0b49f4e004cbed1e27bd0b85e0aa",
-    "0x0b649997ca9339dbfdca6e6bf58a4e389516a9d0dd959970a0bab809f40bc202"
+    "0x86d0f4af8c55133fb784c5968c054df393a7f67efc8746a4973b4a988321b94f",
+    "0x817b63ef6a38e8693adf5142531b333967bccd8fcbca710e323453b70aec45fe"
   ],
-  "block": 71472986
+  "block": 71477902
 }

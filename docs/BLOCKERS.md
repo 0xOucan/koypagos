@@ -7,7 +7,7 @@ Cosas que el código no puede resolver.
 2. **Integridad del dispositivo.** Los términos (5.5) piden detección de root e integridad en apps móviles. No está hecho. Play Integrity exige Google Play; hay que acordar una alternativa.
 3. **Llave de Pey, secreto de webhook y cuenta activa.** Sin eso no hay ningún cobro real verificado.
 4. **Autorización para un pago real de $0.01.**
-5. **Dos servidores y los registros DNS de koypagos.xyz.** Sin ellos no hay sitio público.
+5. ~~Servidores y DNS.~~ Resuelto: koypagos.xyz está en línea en modo demo.
 6. **Un teléfono Android.** Pasó en emulador. Faltan cámara, vibración y TalkBack en un equipo real.
 7. **Revisión en persona de los puntos de encuentro.**
 8. **Inscripción y entrega en el hackathon** antes del 15 de diciembre de 2026.

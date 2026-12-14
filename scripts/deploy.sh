@@ -9,8 +9,13 @@ case $STACK in app) IMAGES="koy-api koy-web" ;; relayer) IMAGES="koy-relayer" ;;
 SSH=(-F "${SSH_CONFIG:-$HOME/.ssh/config}"); run() { ssh "${SSH[@]}" "$HOST" "$@"; }
 run "test -f koy/infra/$STACK.env" || { echo "Create ~/koy/infra/$STACK.env on the server first, from infra/$STACK.env.example (chmod 600)" >&2; exit 1; }
 for i in $IMAGES; do
-  if [ "$i" = koy-web ]; then args=(-f infra/web.Dockerfile); else args=(-f infra/rust.Dockerfile --build-arg "BIN=$i"); fi
-  "$ENGINE" build -q "${args[@]}" -t "localhost/$i:0.1.0" .
+  if [ "$i" = koy-web ]; then
+    # Same content as infra/web.Dockerfile, without copying node_modules through a container: seconds, not minutes.
+    scripts/build-site.sh; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+    cp -r apps/web/dist "$W/app"; cp -r apps/site/dist "$W/site"; cp infra/Caddyfile "$W/"; chmod 755 "$W"
+    printf 'FROM docker.io/library/caddy:2-alpine\nCOPY Caddyfile /etc/caddy/Caddyfile\nCOPY app /srv/app\nCOPY site /srv/site\n' > "$W/Dockerfile"
+    "$ENGINE" build -q -t "localhost/$i:0.1.0" "$W"
+  else "$ENGINE" build -q -f infra/rust.Dockerfile --build-arg "BIN=$i" -t "localhost/$i:0.1.0" .; fi
   "$ENGINE" save "localhost/$i:0.1.0" | gzip -1 | run 'gunzip | docker load'
 done
 git archive HEAD "docker-compose.$STACK.yml" | run 'mkdir -p koy && tar -x -C koy'

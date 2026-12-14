@@ -24,11 +24,13 @@ Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 - Mercado, ofertas, contacto cifrado, reputación.
 - Reputación y respaldos anónimos escritos en Base Sepolia.
 
+- https://koypagos.xyz, https://app.koypagos.xyz y https://api.koypagos.xyz: las 6 pruebas de navegador pasan contra ellos, y el relayer confirmó dos eventos en Base Sepolia.
+
 ## Parcial
 
-- **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. Otra app bancaria leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real**, que necesita un servidor público, y un cobro real desde la app de Android.
+- **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. La app de Santander leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real**, que necesita un servidor público, y un cobro real desde la app de Android.
 - **Accesibilidad:** pasa la revisión automática. Falta probar con TalkBack y con personas mayores.
-- **Servidores:** imágenes construidas y configuración validada. Caddy, WireGuard, `deploy.sh` y `backup.sh` no se han ejecutado en un servidor.
+- **Servidores:** en línea **en modo demo** desde el 13 de diciembre de 2026, con HTTPS, cortafuegos y WireGuard entre los dos. Falta probar `backup.sh` y una restauración.
 - **Reportes del mercado:** se guardan, pero no hay panel para atenderlos.
 
 ## Sin probar

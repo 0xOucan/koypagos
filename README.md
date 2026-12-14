@@ -1,18 +1,30 @@
 # koy.
 
-Punto de venta gratis para negocios pequeños de México. Funciona sin internet, cobra con **CoDi** directo al banco del comerciante y conecta un mercado de barrio donde el contacto se comparte cifrado. Código abierto, sin custodia de dinero.
+**El mercado del barrio donde el spam no entra.** Ver el contacto de alguien cuesta desde un centavo, se paga con **CoDi** directo a su banco y el número viaja cifrado: ni koy. lo puede leer. Incluye un punto de venta que funciona sin internet. Código abierto, sin custodia de dinero.
 
 > Versión 0.1.0, de prueba. Lo que está probado y lo que no está en [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md).
 
-**English:** free, local-first point of sale for small Mexican shops. Works offline, charges through CoDi (Mexico's central-bank instant payments) straight into the merchant's own bank account, and adds a neighbourhood market with end-to-end encrypted contact sharing and anonymous endorsements.
+**English:** a neighbourhood market that prices spam out. Seeing someone's contact costs from one centavo, paid through CoDi (Mexico's central-bank instant payments) straight into the seller's own bank account, and the contact travels end-to-end encrypted. Reputation comes from paid contacts. Ships with a free point of sale that works offline.
+
+## La puerta de un centavo
+
+1. Doña Lupita busca quién le arregle la bici y encuentra a Don Chuy.
+2. Paga $0.01 con CoDi. Va de su banco al de Don Chuy; koy. nunca lo recibe.
+3. El banco confirma, no una captura de pantalla.
+4. Don Chuy le comparte su teléfono, cifrado solo para ella.
+5. Si cobra y no contesta en 48 horas, queda en su reputación.
+
+Para una persona, un centavo no es nada. Quien manda miles de mensajes tendría que pagar cada contacto desde una cuenta de banco real. El vendedor pone el precio, y también puede compartir gratis. Cómo se sostiene: [docs/BUSINESS-MODEL.md](docs/BUSINESS-MODEL.md) (propuesta; hoy koy. no cobra nada).
 
 ## Qué hace
 
-| Para quien vende | Para quien compra | Para quien desarrolla |
+| Para quien compra | Para quien vende | Para quien desarrolla |
 |---|---|---|
-| Inventario, escáner, efectivo, corte de caja, todo sin internet | Busca cosas y servicios cerca | API REST con OpenAPI y SDK de TypeScript |
-| Cobro CoDi confirmado por el banco, no por captura de pantalla | Paga por ver un contacto, cifrado solo para quien pagó | Llaves con permisos, idempotencia y ejemplos |
-| Botones grandes, alto contraste, lector de pantalla | Reputación basada en hechos | Servidor propio con Docker o Podman |
+| Busca cosas y servicios cerca | Anuncia gratis y pone precio a su contacto | API REST con OpenAPI y SDK de TypeScript |
+| Paga por ver un contacto, cifrado solo para quien pagó | Cobro CoDi confirmado por el banco, no por captura de pantalla | Llaves con permisos, idempotencia y ejemplos |
+| Reputación basada en hechos y lugares públicos para verse | Inventario, escáner, efectivo y corte de caja, todo sin internet | Servidor propio con Docker o Podman |
+
+Botones grandes, alto contraste y lector de pantalla para todas las edades.
 
 ## Probarlo en tu computadora
 
@@ -60,7 +72,7 @@ Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).
 
 ## Documentación
 
-[Instalación y operación](docs/INSTALL.md) · [Integración](docs/INTEGRATION.md) · [Guion de la demo](docs/DEMO.md) · [Seguridad](SECURITY.md) · [Retención de datos](docs/RETENTION.md) · [Lista legal para México](docs/LEGAL-MX.md) · [Tareas](TASKS.md) · [Ruta](ROADMAP.md)
+[Instalación y operación](docs/INSTALL.md) · [Integración](docs/INTEGRATION.md) · [Modelo de negocio](docs/BUSINESS-MODEL.md) · [Guion de la demo](docs/DEMO.md) · [Seguridad](SECURITY.md) · [Retención de datos](docs/RETENTION.md) · [Lista legal para México](docs/LEGAL-MX.md) · [Tareas](TASKS.md) · [Ruta](ROADMAP.md)
 
 ## Licencia
 

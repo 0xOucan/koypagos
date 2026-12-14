@@ -1,13 +1,13 @@
 # Guion de la demo (3 minutos)
 
-Antes: `make dev`, dos ventanas de navegador (o un teléfono y una ventana), una cuenta ya activada en cada una.
+Antes: `make dev`, dos ventanas de navegador (o un teléfono y una ventana), una cuenta ya activada en cada una y un anuncio publicado.
 
-1. **El problema (20 s).** "Doña Lupita vende 200 cosas al día. Su sistema se cae sin internet, la terminal le cobra comisión y más de una vez le enseñaron una captura de pantalla falsa."
-2. **Vender sin internet (40 s).** Apaga la red. Vender, escanea un producto, efectivo, cambio correcto. "Todo vive en su teléfono."
-3. **Cobrar con CoDi (40 s).** Enciende la red. Mismo carrito, "CoDi con QR", paga. "Sin comisión de KOY, directo a su banco. Solo se marca pagado cuando el banco lo confirma."
+1. **El problema (20 s).** "Pones tu número en un anuncio y te llueve spam. No lo pones, y nadie te encuentra."
+2. **La puerta de un centavo (70 s).** Doña Lupita busca quién le arregle la bici. Pide el contacto, paga $0.01 con CoDi. En la otra ventana, Don Chuy comparte su teléfono. "El centavo va de banco a banco, koy. ni lo toca. El número va cifrado: ni nosotros podemos leerlo."
    Si es modo demo, **dilo**: el aviso amarillo está en pantalla.
-4. **Barrio (50 s).** Publica un servicio. En la otra ventana, paga por ver el contacto. La vendedora lo comparte. "Va cifrado: ni nosotros podemos leerlo. Si cobra y no contesta en 48 horas, queda en su reputación."
-5. **Respaldo anónimo (20 s).** Respalda un punto de encuentro. Enseña la transacción en Base Sepolia. "La red sabe que fue una persona real y que no votó dos veces. No sabe quién."
-6. **Cierre (10 s).** "Código abierto, API para cualquier tienda, sin custodiar un peso."
+3. **Confianza (30 s).** Opinión, perfil y un lugar público para verse. "Si cobra y no contesta en 48 horas, queda en su reputación." Si hay tiempo, enseña la transacción en Base Sepolia.
+4. **Para todos los días (30 s).** Apaga la red y vende un refresco escaneado: "Lupita también vende. Su caja funciona sin internet y cobra con CoDi."
+5. **Cómo se sostiene (20 s).** "Al vendedor le cobraríamos un centavo por contacto, y hasta cinco si es grande. Vender en su tiendita es gratis." Di que es una propuesta: ver [BUSINESS-MODEL.md](BUSINESS-MODEL.md).
+6. **Cierre (10 s).** "Código abierto, sin custodiar un peso. koy.: el mercado del barrio donde el spam no entra."
 
 Plan B: los videos o capturas que genera `SHOTS=carpeta make e2e`.

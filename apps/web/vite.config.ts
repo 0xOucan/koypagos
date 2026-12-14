@@ -12,7 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate", injectRegister: false, filename: "sw.js",
       manifest: {
-        name: "koy.", short_name: "koy.", description: "Vende, cobra con CoDi y comercia en tu barrio.", lang: "es-MX", start_url: "/", display: "standalone",
+        name: "koy.", short_name: "koy.", description: "El mercado del barrio donde el spam no entra.", lang: "es-MX", start_url: "/", display: "standalone",
         background_color: "#F6F8F4", theme_color: "#17634C",
         icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
       },

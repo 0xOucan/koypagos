@@ -403,7 +403,7 @@ export function Meet() {
         {points?.map((p) => (
           <li key={p.id} className="grid content-between gap-3 rounded-3xl bg-card p-5">
             <div><h2 className="text-xl">{p.name}</h2><p className="text-soft">{p.category === "park" ? "Parque" : "Centro comercial"} · {p.area}</p>{p.wheelchair && <p>Accesible en silla de ruedas</p>}<p className="mt-1">{votes?.[p.id] ?? 0} {votes?.[p.id] === 1 ? "persona lo respalda" : "personas lo respaldan"}</p></div>
-            {cfg?.attestationsOnchain && <Button kind="secondary" busy={busy} onClick={() => run(async () => { setNote("Creando tu prueba anónima. Puede tardar unos segundos."); setNote((await endorse(p.id)) === "joined" ? "Te estamos registrando como miembro. Vuelve a intentarlo en un minuto." : "Respaldo enviado de forma anónima. Aparecerá al confirmarse."); })}>Respaldar en anónimo</Button>}
+            {cfg?.attestationsOnchain && <Button kind="secondary" busy={busy} onClick={() => run(async () => { setNote("Creando tu prueba anónima. Puede tardar hasta un minuto; no cierres la app."); setNote((await endorse(p.id)) === "joined" ? "Te estamos registrando como miembro. Vuelve a intentarlo en un minuto." : "Respaldo enviado de forma anónima. Aparecerá al confirmarse."); })}>Respaldar en anónimo</Button>}
           </li>
         ))}
       </ul>

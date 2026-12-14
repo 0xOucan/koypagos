@@ -25,7 +25,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 - Recuperación del cobro si se cierra la app (probada en modo demo).
 - Mercado, ofertas, contacto cifrado, reputación.
 - Cifrado híbrido del contacto (ML-KEM-768 y X25519), en modo demo y en navegador: una app nueva recibe `v: 2`, una anterior sigue recibiendo `v: 1`, y una sesión vieja publica la llave nueva al abrir la app. No probado en Android ni con dinero real.
-- Reputación y respaldos anónimos con firmas y pruebas poscuánticas, escritos en Base Sepolia. El tiempo para crear la prueba en un teléfono real no está medido.
+- Reputación y respaldos anónimos con firmas y pruebas poscuánticas, escritos en Base Sepolia. También dentro de la app de Android, en emulador con un servidor demo: la prueba se creó y se aceptó, y la segunda se rechazó. Tardó de 14 a 22 s con la computadora muy cargada; en un teléfono real no está medido.
 
 - https://koypagos.xyz, https://app.koypagos.xyz y https://api.koypagos.xyz: las 6 pruebas de navegador pasan contra ellos, y el relayer confirmó dos eventos en Base Sepolia.
 
@@ -46,6 +46,6 @@ CURP, prueba ZK de pago, reembolsos verificados, SDK de Rust, webhooks salientes
 
 ## Artefactos
 
-- APK: `release/koy-0.1.0.apk`, arm64, 12.6 MB, sin permisos de ubicación ni contactos.
-  SHA-256 `eca1e32e0f8c522a34b31f72785ccbeb7833021da061b5fd74a3df69b40e21d1`
+- APK: `release/koy-0.1.0.apk`, arm64, 9.6 MB, sin permisos de ubicación ni contactos.
+  SHA-256 `a26c850fde161275b13d1f7e2bda29c366719077a820f816c06424ff85235678`
 - Contratos: [contracts/deployments/84532.json](../contracts/deployments/84532.json)

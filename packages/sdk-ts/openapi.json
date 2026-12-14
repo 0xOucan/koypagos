@@ -1852,7 +1852,8 @@
             "type": "string"
           },
           "ephemeralKey": {
-            "type": "string"
+            "type": "string",
+            "description": "v1: ephemeral X25519 key, 32 bytes. v2: X-Wing encapsulation, 1120 bytes"
           },
           "nonce": {
             "type": "string"
@@ -1863,6 +1864,7 @@
           "v": {
             "type": "integer",
             "format": "int32",
+            "description": "1: X25519. 2: X-Wing (ML-KEM-768 + X25519)",
             "minimum": 0
           }
         },
@@ -2757,13 +2759,26 @@
           },
           "buyerAuthKey": {
             "type": "string",
-            "description": "Keys are self-certifying: accountId is derived from authKey, which signs encKey"
+            "description": "Keys are self-certifying: accountId is derived from authKey, which signs encKey and hybridKey"
           },
           "buyerEncKey": {
             "type": "string"
           },
           "buyerEncKeySig": {
             "type": "string"
+          },
+          "buyerHybridKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Missing when the buyer's app predates it"
+          },
+          "buyerHybridKeySig": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "buyerId": {
             "type": "string"
@@ -2960,11 +2975,25 @@
           },
           "encKey": {
             "type": "string",
-            "description": "X25519 public key, hex, for end-to-end encrypted contact data"
+            "description": "X25519 public key, hex, for end-to-end encrypted contact data. Its unused top bit is set when there is also a hybridKey"
           },
           "encKeySignature": {
             "type": "string",
             "description": "Ed25519 signature binding encKey to this account"
+          },
+          "hybridKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "X-Wing public key (ML-KEM-768 + X25519), 1216 bytes, hex. Apps that predate it omit it"
+          },
+          "hybridKeySignature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Ed25519 signature binding hybridKey and encKey to this account"
           },
           "signature": {
             "type": "string"

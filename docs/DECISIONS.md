@@ -9,6 +9,8 @@
 | La cuenta es un par de llaves | No pedimos correo ni teléfono | Perder la clave es perder la cuenta |
 | Una cuenta bancaria activa una cuenta | Encarece crear perfiles falsos | Excluye a quien no tiene banco de publicar; puede vender en efectivo |
 | Contacto cifrado en el dispositivo | El servidor no puede filtrar lo que no puede leer | No podemos revisar que el dato sea correcto; para eso hay disputa y reputación |
+| Cifrado híbrido X-Wing (ML-KEM-768 y X25519) | Sigue siendo seguro si falla uno de los dos; combinación publicada, no propia | Llave de 1216 bytes y 1120 más por mensaje; biblioteca sin auditoría independiente |
+| La llave híbrida se anuncia en el bit de la llave X25519 que el algoritmo ignora | Las apps anteriores siguen funcionando y el servidor no puede ocultar la llave nueva | Un detalle poco común, explicado en el código |
 | Dos contratos, solo hechos y pertenencia | Lo demás no gana nada con ser público | La reputación depende de que KOY firme con honestidad |
 | Semaphore ya desplegado, no un circuito propio | Auditado y probado por otros | Ceremonia y código ajenos |
 | Relayer en otro servidor, con tareas fijas | Si cae, los cobros siguen; si lo roban, no hay datos personales | Dos servidores |

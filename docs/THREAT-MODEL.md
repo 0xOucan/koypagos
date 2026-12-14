@@ -12,6 +12,8 @@ Qué protegemos, en orden: dinero del comerciante, contactos de las personas, hi
 | Demo confundida con dinero real | Modo explícito, QR que ningún banco lee, aviso fijo, fuera de las sumas | Sí | Ninguno conocido |
 | Servidor curioso o base filtrada | Contactos cifrados de extremo a extremo, llaves con hash, CLABE sin guardar | Sí | Se ven montos, conceptos, anuncios y quién trató con quién |
 | Servidor malicioso cambia la llave del comprador | Quien vende verifica la firma de esa llave contra el id de cuenta | Sí | Un servidor puede inventar un comprador completo |
+| Alguien guarda los mensajes hoy para descifrarlos con una computadora cuántica | Llave de cada mensaje con ML-KEM-768 y X25519 juntos (X-Wing) | Sí, con vectores de NIST y del borrador de X-Wing | Contactos de apps anteriores (`v: 1`); las firmas no son poscuánticas |
+| Servidor oculta la llave poscuántica para forzar el cifrado viejo | La llave X25519 firmada lleva una marca; sin la llave híbrida, quien vende se niega a cifrar | Sí | Puede presentar la llave que la cuenta firmó antes de actualizarse |
 | Vendedor cobra y no entrega el contacto | Plazo de 48 h, hecho negativo que el vendedor no puede borrar | Sí | El dinero no se recupera por KOY |
 | Cuentas falsas | Un pago desde una cuenta bancaria distinta por cuenta | Sí | Quien controla varias cuentas bancarias |
 | Saber quién respaldó un lugar | Prueba ZK, petición sin sesión | Sí | La API ve la dirección IP; con pocos miembros se puede adivinar |

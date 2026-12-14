@@ -620,10 +620,14 @@ export interface components {
         };
         Envelope: {
             ciphertext: string;
+            /** @description v1: ephemeral X25519 key, 32 bytes. v2: X-Wing encapsulation, 1120 bytes */
             ephemeralKey: string;
             nonce: string;
             signature: string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 1: X25519. 2: X-Wing (ML-KEM-768 + X25519)
+             */
             v: number;
         };
         ErrorBody: {
@@ -897,10 +901,13 @@ export interface components {
         Reveal: {
             /** Format: int64 */
             amountCentavos: number;
-            /** @description Keys are self-certifying: accountId is derived from authKey, which signs encKey */
+            /** @description Keys are self-certifying: accountId is derived from authKey, which signs encKey and hybridKey */
             buyerAuthKey: string;
             buyerEncKey: string;
             buyerEncKeySig: string;
+            /** @description Missing when the buyer's app predates it */
+            buyerHybridKey?: string | null;
+            buyerHybridKeySig?: string | null;
             buyerId: string;
             /** Format: int64 */
             createdAt: number;
@@ -957,10 +964,14 @@ export interface components {
         };
         VerifyReq: {
             challenge: string;
-            /** @description X25519 public key, hex, for end-to-end encrypted contact data */
+            /** @description X25519 public key, hex, for end-to-end encrypted contact data. Its unused top bit is set when there is also a hybridKey */
             encKey: string;
             /** @description Ed25519 signature binding encKey to this account */
             encKeySignature: string;
+            /** @description X-Wing public key (ML-KEM-768 + X25519), 1216 bytes, hex. Apps that predate it omit it */
+            hybridKey?: string | null;
+            /** @description Ed25519 signature binding hybridKey and encKey to this account */
+            hybridKeySignature?: string | null;
             signature: string;
         };
         Zone: {

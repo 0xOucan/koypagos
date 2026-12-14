@@ -69,6 +69,7 @@ pub struct ChallengeRes { /// Sign this exact text
 
 pub fn login_message(challenge: &str) -> String { format!("KOY inicio de sesion v1\n{challenge}") }
 pub fn enc_key_message(enc_key: &str) -> String { format!("KOY llave de cifrado v1\n{enc_key}") }
+pub fn hybrid_key_message(enc_key: &str, hybrid_key: &str) -> String { format!("KOY llave de cifrado v2\n{enc_key}\n{hybrid_key}") }
 
 #[utoipa::path(post, path = "/auth/challenge", tag = "identity", request_body = ChallengeReq, responses((status = 200, body = ChallengeRes), (status = 400, body = ErrorBody)))]
 pub async fn challenge(State(app): State<App>, Json(r): Json<ChallengeReq>) -> ApiResult<Json<ChallengeRes>> {
@@ -83,10 +84,14 @@ pub async fn challenge(State(app): State<App>, Json(r): Json<ChallengeReq>) -> A
 pub struct VerifyReq {
     pub challenge: String,
     pub signature: String,
-    /// X25519 public key, hex, for end-to-end encrypted contact data
+    /// X25519 public key, hex, for end-to-end encrypted contact data. Its unused top bit is set when there is also a hybridKey
     pub enc_key: String,
     /// Ed25519 signature binding encKey to this account
     pub enc_key_signature: String,
+    /// X-Wing public key (ML-KEM-768 + X25519), 1216 bytes, hex. Apps that predate it omit it
+    pub hybrid_key: Option<String>,
+    /// Ed25519 signature binding hybridKey and encKey to this account
+    pub hybrid_key_signature: Option<String>,
 }
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -107,9 +112,14 @@ pub async fn verify(State(app): State<App>, Json(r): Json<VerifyReq>) -> ApiResu
     if util::unhex::<32>(&enc).is_none() || !check(&raw, &login_message(&r.challenge), &r.signature) || !check(&raw, &enc_key_message(&enc), &r.enc_key_signature) {
         return Err(ApiError::unauthorized());
     }
+    let hybrid = match (&r.hybrid_key, &r.hybrid_key_signature) {
+        (None, None) => None,
+        (Some(k), Some(s)) if util::unhex::<1216>(k).is_some() && check(&raw, &hybrid_key_message(&enc, k), s) => Some((k, s)),
+        _ => return Err(ApiError::unauthorized()),
+    };
     let id = account_id(&raw);
-    sqlx::query("INSERT INTO accounts (id,auth_key,enc_key,enc_key_sig,created_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO UPDATE SET enc_key=$3, enc_key_sig=$4")
-        .bind(&id).bind(&auth_key).bind(&enc).bind(&r.enc_key_signature).bind(util::now()).execute(&app.db).await?;
+    sqlx::query("INSERT INTO accounts (id,auth_key,enc_key,enc_key_sig,created_at,hybrid_key,hybrid_key_sig) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO UPDATE SET enc_key=$3, enc_key_sig=$4, hybrid_key=$6, hybrid_key_sig=$7")
+        .bind(&id).bind(&auth_key).bind(&enc).bind(&r.enc_key_signature).bind(util::now()).bind(hybrid.map(|h| h.0)).bind(hybrid.map(|h| h.1)).execute(&app.db).await?;
     let (token, expires_at) = (util::secret("koyss"), util::now() + SESSION_SECS);
     sqlx::query("INSERT INTO sessions VALUES ($1,$2,$3)").bind(util::sha256_hex(&token)).bind(&id).bind(expires_at).execute(&app.db).await?;
     Ok(Json(SessionRes { token, account_id: id, expires_at }))

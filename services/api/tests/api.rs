@@ -331,6 +331,45 @@ async fn service(t: &T, seller: &User, price: i64) -> Value {
 fn envelope() -> Value { json!({ "envelope": { "v": 1, "ephemeralKey": "00".repeat(32), "nonce": "00".repeat(24), "ciphertext": "abcd", "signature": "00".repeat(64) }, "consent": true }) }
 
 #[tokio::test]
+async fn hybrid_key_is_signed_published_and_optional() {
+    let t = start(false).await;
+    let key = SigningKey::from_bytes(&[9; 32]);
+    let (ak, enc, hybrid) = (util::hex(key.verifying_key().as_bytes()), "09".repeat(32), "ab".repeat(1216));
+    let sign = |m: &str| util::hex(&key.sign(m.as_bytes()).to_bytes());
+    let login = async |extra: Value| {
+        let (_, c) = t.call(Method::POST, "/auth/challenge", "", json!({ "authKey": ak })).await;
+        let mut b = json!({ "challenge": c["challenge"], "signature": sign(c["message"].as_str().unwrap()), "encKey": enc, "encKeySignature": sign(&auth::enc_key_message(&enc)) });
+        b.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        t.call(Method::POST, "/auth/verify", "", b).await
+    };
+    let sig = sign(&auth::hybrid_key_message(&enc, &hybrid));
+    assert_eq!(login(json!({ "hybridKey": hybrid })).await.0, 401); // unsigned
+    assert_eq!(login(json!({ "hybridKeySignature": sig })).await.0, 401);
+    assert_eq!(login(json!({ "hybridKey": "ac".repeat(1216), "hybridKeySignature": sig })).await.0, 401); // another key
+    assert_eq!(login(json!({ "hybridKey": "ab".repeat(1215), "hybridKeySignature": sign(&auth::hybrid_key_message(&enc, &"ab".repeat(1215))) })).await.0, 401);
+    let (s, v) = login(json!({ "hybridKey": hybrid, "hybridKeySignature": sig })).await;
+    assert_eq!(s, 200, "{v}");
+    let buyer = User { id: v["accountId"].as_str().unwrap().into(), token: v["token"].as_str().unwrap().into() };
+
+    let seller = t.user(1).await;
+    for u in [&buyer, &seller] { sqlx::query("UPDATE accounts SET activated_at=1 WHERE id=$1").bind(&u.id).execute(&t.app.db).await.unwrap(); }
+    let l = service(&t, &seller, 0).await;
+    let ask = async || t.post("/reveal/requests", &buyer, json!({ "listingId": l["id"], "scope": "PHONE" })).await["request"].clone();
+    let r = ask().await;
+    assert_eq!((r["buyerHybridKey"].as_str(), r["buyerHybridKeySig"].as_str()), (Some(hybrid.as_str()), Some(sig.as_str())));
+
+    // Each version has its own length; unknown versions are refused.
+    let path = format!("/reveal/requests/{}/authorize", r["id"].as_str().unwrap());
+    let sealed = |v: u8, bytes: usize| { let mut e = envelope(); e["envelope"]["v"] = json!(v); e["envelope"]["ephemeralKey"] = json!("00".repeat(bytes)); e };
+    for (v, n) in [(1, 1120), (2, 32), (3, 1120)] { assert_eq!(t.call(Method::POST, &path, &seller.token, sealed(v, n)).await.0, 400, "v{v} {n}"); }
+    assert_eq!(t.post(&path, &seller, sealed(2, 1120)).await["envelope"]["v"], 2);
+
+    // An app that predates the key signs in again: the key it cannot use stops being offered.
+    assert_eq!(login(json!({})).await.0, 200);
+    assert_eq!(ask().await["buyerHybridKey"], Value::Null);
+}
+
+#[tokio::test]
 async fn pay_to_reveal_full_flow() {
     let t = start(false).await;
     let (seller, buyer, stranger) = (t.activated(1).await, t.activated(2).await, t.activated(3).await);

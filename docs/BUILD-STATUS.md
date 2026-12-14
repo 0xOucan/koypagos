@@ -6,8 +6,8 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 | Comprobación | Resultado |
 |---|---|
-| `cargo test --workspace` | 43 pasan: dinero 7, punto de venta 10, API 7 unitarias y 16 de integración con Postgres, relayer 3 |
-| `pnpm -r test` | 21 pasan: cifrado 7, SDK 6, web 8 |
+| `cargo test --workspace` | 44 pasan: dinero 7, punto de venta 10, API 7 unitarias y 17 de integración con Postgres, relayer 3 |
+| `pnpm -r test` | 36 pasan: cifrado 22 (con vectores de NIST para ML-KEM-768 y del borrador de X-Wing), SDK 6, web 8 |
 | Contratos | 9 unitarias y fuzz (1000 casos cada una), 5 de fork con una prueba ZK real |
 | Slither | 0 hallazgos en los contratos propios. No es una auditoría |
 | `make e2e` | 7 pasan: venta sin internet, alta de producto con escáner, cobro y recuperación, contacto pagado y cifrado, botón Atrás, WCAG AA automático en claro y oscuro |
@@ -24,6 +24,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 - **Contacto pagado con dinero real:** el mismo día, desde la tablet, se pagó $0.01 por el contacto del anuncio de prueba. El vendedor automático lo entregó cifrado 7 segundos después, la tablet lo abrió, se publicó una opinión, y los dos hechos quedaron en Base Sepolia ([contacto](https://sepolia.basescan.org/tx/0x1c8fbee8bdd4af646206d3bcc4817d6652cea8dd16dba0574069fb397aed4c9d), [opinión](https://sepolia.basescan.org/tx/0x8ba0cca9494ed8a6bf5878b64b75506e710d1d5f03cb1efb4499619ab9ce6253)). La cuenta de la tablet ya estaba activada por el operador: falta probar con dinero real el pago de activación de una cuenta nueva.
 - Recuperación del cobro si se cierra la app (probada en modo demo).
 - Mercado, ofertas, contacto cifrado, reputación.
+- Cifrado híbrido del contacto (ML-KEM-768 y X25519), en modo demo y en navegador: una app nueva recibe `v: 2`, una anterior sigue recibiendo `v: 1`, y una sesión vieja publica la llave nueva al abrir la app. No probado en Android ni con dinero real.
 - Reputación y respaldos anónimos escritos en Base Sepolia.
 
 - https://koypagos.xyz, https://app.koypagos.xyz y https://api.koypagos.xyz: las 6 pruebas de navegador pasan contra ellos, y el relayer confirmó dos eventos en Base Sepolia.

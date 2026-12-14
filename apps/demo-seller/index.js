@@ -9,7 +9,7 @@
  * `node seller.mjs id` prints the account id and exits.
  */
 import { readFile } from "node:fs/promises";
-import { openAccount, sealContact, verifyKey } from "@koy/crypto";
+import { openAccount, sealContact, verifyKeys } from "@koy/crypto";
 import { KoyApiError, KoyClient } from "@koy/sdk";
 
 const { KOY_API, KOY_SELLER, KOY_PHOTOS } = process.env;
@@ -34,7 +34,7 @@ async function signIn() {
   token = undefined;
   const c = await koy.identity.challenge(me.authKey);
   if (c.message !== `KOY inicio de sesion v1\n${c.challenge}`) throw new Error("unexpected sign-in message");
-  token = (await koy.identity.verify({ challenge: c.challenge, signature: me.sign(c.message), encKey: me.encKey, encKeySignature: me.encKeySignature })).token;
+  token = (await koy.identity.verify({ challenge: c.challenge, signature: me.sign(c.message), encKey: me.encKey, encKeySignature: me.encKeySignature, hybridKey: me.hybridKey, hybridKeySignature: me.hybridKeySignature })).token;
 }
 
 let published = false;
@@ -51,9 +51,10 @@ async function publish() {
 async function answer() {
   for (const r of await koy.reveal.list()) {
     if (r.sellerId !== me.id || r.status !== "PAYMENT_VERIFIED") continue;
-    if (!verifyKey(r.buyerId, r.buyerAuthKey, r.buyerEncKey, r.buyerEncKeySig)) { console.warn("bad buyer key", r.id); continue; }
+    const buyer = { id: r.buyerId, authKey: r.buyerAuthKey, encKey: r.buyerEncKey, encKeySignature: r.buyerEncKeySig, hybridKey: r.buyerHybridKey, hybridKeySignature: r.buyerHybridKeySig };
+    if (!verifyKeys(buyer)) { console.warn("bad buyer key", r.id); continue; }
     const context = { requestId: r.id, listingId: r.listingId, scope: r.scope, buyerId: r.buyerId, sellerId: r.sellerId };
-    await koy.reveal.authorize(r.id, sealContact(KOY_SELLER, r.buyerEncKey, context, FAKE_CONTACT[r.scope]));
+    await koy.reveal.authorize(r.id, sealContact(KOY_SELLER, buyer, context, FAKE_CONTACT[r.scope]));
     console.log("answered", r.id);
   }
 }

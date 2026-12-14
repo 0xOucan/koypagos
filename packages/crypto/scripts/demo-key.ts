@@ -9,6 +9,6 @@ async function post(path: string, body: unknown, token = "") {
   return r.json();
 }
 const c = await post("/auth/challenge", { authKey: a.authKey });
-const { token } = await post("/auth/verify", { challenge: c.challenge, signature: a.sign(c.message), encKey: a.encKey, encKeySignature: a.encKeySignature });
+const { token } = await post("/auth/verify", { challenge: c.challenge, signature: a.sign(c.message), encKey: a.encKey, encKeySignature: a.encKeySignature, hybridKey: a.hybridKey, hybridKeySignature: a.hybridKeySignature });
 await post("/merchants", { name: "Tienda de ejemplo", clabe: "012180000000000002", isBusiness: false, acceptsTerms: true }, token);
 console.log((await post("/developers/keys", { name: "ejemplos", scopes: ["payments:write", "payments:read"] }, token)).apiKey);

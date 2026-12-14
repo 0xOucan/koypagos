@@ -21,14 +21,18 @@ pub struct Reveal {
     #[schema(value_type = Option<Envelope>)]
     pub envelope: Option<sqlx::types::Json<Envelope>>,
     pub deadline_at: Option<i64>, pub missed_deadline: bool, pub created_at: i64,
-    /// Keys are self-certifying: accountId is derived from authKey, which signs encKey
-    pub buyer_auth_key: String, pub buyer_enc_key: String, pub buyer_enc_key_sig: String, pub seller_auth_key: String,
+    /// Keys are self-certifying: accountId is derived from authKey, which signs encKey and hybridKey
+    pub buyer_auth_key: String, pub buyer_enc_key: String, pub buyer_enc_key_sig: String,
+    /// Missing when the buyer's app predates it
+    pub buyer_hybrid_key: Option<String>, pub buyer_hybrid_key_sig: Option<String>, pub seller_auth_key: String,
 }
-macro_rules! reveal { ($tail:literal) => { concat!("SELECT r.*, l.title AS listing_title, b.auth_key AS buyer_auth_key, b.enc_key AS buyer_enc_key, b.enc_key_sig AS buyer_enc_key_sig, s.auth_key AS seller_auth_key FROM reveals r JOIN listings l ON l.id=r.listing_id JOIN accounts b ON b.id=r.buyer_id JOIN accounts s ON s.id=r.seller_id ", $tail) } }
+macro_rules! reveal { ($tail:literal) => { concat!("SELECT r.*, l.title AS listing_title, b.auth_key AS buyer_auth_key, b.enc_key AS buyer_enc_key, b.enc_key_sig AS buyer_enc_key_sig, b.hybrid_key AS buyer_hybrid_key, b.hybrid_key_sig AS buyer_hybrid_key_sig, s.auth_key AS seller_auth_key FROM reveals r JOIN listings l ON l.id=r.listing_id JOIN accounts b ON b.id=r.buyer_id JOIN accounts s ON s.id=r.seller_id ", $tail) } }
 
 #[derive(Serialize, Deserialize, ToSchema, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Envelope { pub v: u8, pub ephemeral_key: String, pub nonce: String, pub ciphertext: String, pub signature: String }
+pub struct Envelope { /// 1: X25519. 2: X-Wing (ML-KEM-768 + X25519)
+    pub v: u8, /// v1: ephemeral X25519 key, 32 bytes. v2: X-Wing encapsulation, 1120 bytes
+    pub ephemeral_key: String, pub nonce: String, pub ciphertext: String, pub signature: String }
 
 #[derive(Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -94,7 +98,12 @@ pub struct Authorize { pub envelope: Envelope, /// The seller confirms the data 
 pub async fn authorize(State(app): State<App>, Session(seller): Session, Path(id): Path<String>, Json(r): Json<Authorize>) -> ApiResult<Json<Reveal>> {
     if !r.consent { return Err(ApiError::bad("Debes autorizar que se compartan tus datos")); }
     let e = &r.envelope;
-    if e.v != 1 || util::unhex::<32>(&e.ephemeral_key).is_none() || util::unhex::<24>(&e.nonce).is_none() || util::unhex::<64>(&e.signature).is_none() || e.ciphertext.len() > 4096 || !e.ciphertext.bytes().all(|b| b.is_ascii_hexdigit()) {
+    let encapsulated = match e.v {
+        1 => util::unhex::<32>(&e.ephemeral_key).is_some(),
+        2 => util::unhex::<1120>(&e.ephemeral_key).is_some(),
+        _ => false,
+    };
+    if !encapsulated || util::unhex::<24>(&e.nonce).is_none() || util::unhex::<64>(&e.signature).is_none() || e.ciphertext.len() > 4096 || !e.ciphertext.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(ApiError::bad("Mensaje cifrado inválido"));
     }
     let mut tx = app.db.begin().await?;

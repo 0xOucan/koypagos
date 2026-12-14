@@ -19,7 +19,7 @@ koy. es un mercado de barrio de código abierto donde ver el contacto de un vend
 **También incluye.** Un punto de venta con letra grande, pensado para personas mayores: cobra en efectivo sin internet, calcula el cambio y hace el corte de caja.
 
 **Privacidad y confianza, con blockchain.**
-- Cifrado de extremo a extremo (X25519 y XChaCha20-Poly1305), con un formato versionado para poder migrar a algoritmos poscuánticos.
+- Cifrado de extremo a extremo (XChaCha20-Poly1305) con intercambio de llaves híbrido, clásico y poscuántico: X25519 y ML-KEM-768. Las firmas no son poscuánticas.
 - Reputación: los hechos de cada vendedor se registran en Base Sepolia, una red de pruebas, y nadie puede borrarlos después.
 - Pruebas de conocimiento cero (Semaphore) para recomendar lugares de encuentro sin revelar quién.
 

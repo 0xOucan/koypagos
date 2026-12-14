@@ -4,6 +4,7 @@ import { native, pos } from "./pos";
 
 const DEFAULT_API = import.meta.env.VITE_API_URL || (native ? "http://localhost:8080/v1" : `${location.origin}/v1`);
 let baseUrl = DEFAULT_API;
+const KEYS = "2";
 let token: string | undefined;
 let client = make();
 
@@ -14,7 +15,8 @@ export const serverUrl = () => baseUrl;
 
 export async function loadServer() {
   baseUrl = (await pos.setting("server")) ?? DEFAULT_API;
-  token = (await pos.setting("token")) ?? undefined;
+  // Signing in publishes the encryption keys, so a session from before the hybrid key starts over.
+  token = (await pos.setting("keys")) === KEYS ? (await pos.setting("token")) ?? undefined : undefined;
   client = make();
 }
 export async function setServer(url: string) {
@@ -54,9 +56,10 @@ async function signIn() {
   const c = await client.identity.challenge(a.authKey);
   // Never sign text we do not recognize.
   if (c.message !== `KOY inicio de sesion v1\n${c.challenge}`) throw new Error("El servidor pidió firmar un mensaje desconocido");
-  const s = await client.identity.verify({ challenge: c.challenge, signature: a.sign(c.message), encKey: a.encKey, encKeySignature: a.encKeySignature });
+  const s = await client.identity.verify({ challenge: c.challenge, signature: a.sign(c.message), encKey: a.encKey, encKeySignature: a.encKeySignature, hybridKey: a.hybridKey, hybridKeySignature: a.hybridKeySignature });
   token = s.token;
   await pos.setSetting("token", s.token);
+  await pos.setSetting("keys", KEYS);
 }
 /** Runs a call with a session, signing in once if it is missing or expired. */
 export async function withAccount<T>(call: (c: KoyClient) => Promise<T>): Promise<T> {

@@ -124,7 +124,9 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await d.getByLabel("Es un dato mío").check();
   const sent = s.waitForRequest((r) => r.url().endsWith("/authorize"));
   await d.getByRole("button", { name: "Cifrar y enviar" }).click();
-  expect((await sent).postData()).not.toContain("1234");
+  const body = (await sent).postData()!;
+  expect(body).not.toContain("1234");
+  expect(JSON.parse(body).envelope.v).toBe(2);
   await expect(s.getByText("Contacto compartido")).toBeVisible();
 
   await b.reload();

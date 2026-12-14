@@ -28,5 +28,6 @@ El detalle de pruebas está en [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md). Lo 
 
 ## P2
 
-- [x] Respaldo anónimo con Semaphore
+- [x] Respaldo anónimo con prueba de conocimiento cero (STARK)
+- [x] Firmas SLH-DSA para hechos y altas
 - [ ] Prueba ZK de pago, CURP, reembolsos verificados, SDK de Rust

@@ -6,10 +6,10 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 | Comprobación | Resultado |
 |---|---|
-| `cargo test --workspace` | 44 pasan: dinero 7, punto de venta 10, API 7 unitarias y 17 de integración con Postgres, relayer 3 |
-| `pnpm -r test` | 36 pasan: cifrado 22 (con vectores de NIST para ML-KEM-768 y del borrador de X-Wing), SDK 6, web 8 |
-| Contratos | 9 unitarias y fuzz (1000 casos cada una), 5 de fork con una prueba ZK real |
-| Slither | 0 hallazgos en los contratos propios. No es una auditoría |
+| `cargo test --workspace` | 46 pasan: firma SLH-DSA 1, dinero 7, punto de venta 10, API 8 unitarias y 17 de integración con Postgres, relayer 3 |
+| `pnpm -r test` | 39 pasan: cifrado y respaldos 24 (con vectores de NIST para ML-KEM-768 y del borrador de X-Wing), SDK 6, web 9 |
+| Contratos | 21 pasan, con firmas SLH-DSA y pruebas STARK reales y los 28 vectores de NIST. Circuito: 21. Los contratos están en Base Sepolia, verificados en Blockscout |
+| Slither | Sin hallazgos de gravedad alta ni media en los contratos propios; quedan avisos por el uso de ensamblador, la hora del bloque y una llamada de bajo nivel. No es una auditoría |
 | `make e2e` | 7 pasan: venta sin internet, alta de producto con escáner, cobro y recuperación, contacto pagado y cifrado, botón Atrás, WCAG AA automático en claro y oscuro |
 | `tests/android/smoke.py` | 4 pasan en emulador Android 14 con el APK de producción x86_64 |
 | `make testnet-smoke` | Pasa contra Base Sepolia real con contenedores Podman. Los contadores del perfil coinciden entre base y contrato |
@@ -25,7 +25,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 - Recuperación del cobro si se cierra la app (probada en modo demo).
 - Mercado, ofertas, contacto cifrado, reputación.
 - Cifrado híbrido del contacto (ML-KEM-768 y X25519), en modo demo y en navegador: una app nueva recibe `v: 2`, una anterior sigue recibiendo `v: 1`, y una sesión vieja publica la llave nueva al abrir la app. No probado en Android ni con dinero real.
-- Reputación y respaldos anónimos escritos en Base Sepolia.
+- Reputación y respaldos anónimos con firmas y pruebas poscuánticas, escritos en Base Sepolia. El tiempo para crear la prueba en un teléfono real no está medido.
 
 - https://koypagos.xyz, https://app.koypagos.xyz y https://api.koypagos.xyz: las 6 pruebas de navegador pasan contra ellos, y el relayer confirmó dos eventos en Base Sepolia.
 

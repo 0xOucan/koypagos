@@ -19,9 +19,9 @@ koy. es un mercado de barrio de código abierto donde ver el contacto de un vend
 **También incluye.** Un punto de venta con letra grande, pensado para personas mayores: cobra en efectivo sin internet, calcula el cambio y hace el corte de caja.
 
 **Privacidad y confianza, con blockchain.**
-- Cifrado de extremo a extremo (XChaCha20-Poly1305) con intercambio de llaves híbrido, clásico y poscuántico: X25519 y ML-KEM-768. Las firmas no son poscuánticas.
-- Reputación: los hechos de cada vendedor se registran en Base Sepolia, una red de pruebas, y nadie puede borrarlos después.
-- Pruebas de conocimiento cero (Semaphore) para recomendar lugares de encuentro sin revelar quién.
+- Cifrado de extremo a extremo (XChaCha20-Poly1305) con intercambio de llaves híbrido, clásico y poscuántico: X25519 y ML-KEM-768. Las firmas de las cuentas no son poscuánticas.
+- Reputación: los hechos de cada vendedor se registran en Base Sepolia, una red de pruebas, y nadie puede borrarlos después. Cada hecho lleva una firma poscuántica (SLH-DSA, estándar FIPS 205) que el contrato comprueba. La app calcula el código del vendedor y lee el contrato sin pasar por el servidor de koy.
+- Pruebas de conocimiento cero (STARK, solo funciones hash) para recomendar lugares de encuentro sin revelar quién. La red Base no es poscuántica y nada de esto tiene auditoría.
 
 **Tecnología.** Rust, TypeScript, React, PostgreSQL, Android (Tauri) y Solidity. Licencia Apache 2.0.
 
@@ -48,7 +48,7 @@ El proyecto se construyó durante el hackatón. Usa estos componentes, cada uno 
 - **Servidor:** Rust, Axum, SQLx, PostgreSQL, Caddy, Standard Webhooks.
 - **App:** React, Vite, Tailwind CSS, Tauri, Lucide.
 - **Cifrado:** bibliotecas noble.
-- **Blockchain:** contratos de Semaphore v4 y OpenZeppelin, Foundry, red de pruebas Base Sepolia.
+- **Blockchain:** Plonky3 y el verificador STARK de p00rtal, OpenZeppelin, Foundry, red de pruebas Base Sepolia.
 - **Datos:** lugares de OpenStreetMap (ODbL).
 - **Video:** voz sintética de Chatterbox (MIT) y HyperFrames.
 - **Desarrollo:** asistido con inteligencia artificial.

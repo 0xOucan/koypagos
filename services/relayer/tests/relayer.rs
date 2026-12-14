@@ -25,7 +25,7 @@ async fn anvil(port: u16) -> Anvil {
 }
 fn public(seed: u8) -> B256 { koy_sign::Key::from_seeds(&[seed; 48]).public().into() }
 fn deploy(rpc: &str) -> Address {
-    let out = Command::new("forge").current_dir("../../contracts").env("FOUNDRY_PROFILE", "pq").args(["create", "src/pq/KoyAttestationsPQ.sol:KoyAttestationsPQ", "--broadcast", "--json", "--rpc-url", rpc, "--private-key", DEPLOYER, "--constructor-args", &public(1).to_string(), &public(ATTESTER).to_string()]).output().unwrap();
+    let out = Command::new("forge").current_dir("../../contracts").args(["create", "src/pq/KoyAttestationsPQ.sol:KoyAttestationsPQ", "--broadcast", "--json", "--rpc-url", rpc, "--private-key", DEPLOYER, "--constructor-args", &public(1).to_string(), &public(ATTESTER).to_string()]).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     let v: Value = serde_json::from_str(&text[text.find('{').unwrap_or_else(|| panic!("{}", String::from_utf8_lossy(&out.stderr)))..]).unwrap();
     v["deployedTo"].as_str().unwrap().parse().unwrap()

@@ -16,7 +16,7 @@ read -r OWNER OWNER_KEY < <(key); read -r REL REL_KEY < <(key)
 cargo build -q --release -p koy-sign
 for k in owner issuer; do target/release/koy-sign keygen "$TMP/$k.key" >/dev/null; done
 for a in "$OWNER" "$REL"; do cast rpc --rpc-url $RPC anvil_setBalance "$a" 0xde0b6b3a7640000 >/dev/null; done
-(cd contracts && FOUNDRY_PROFILE=pq PQ_OWNER=$(../target/release/koy-sign public "$TMP/owner.key") PQ_ISSUER=$(../target/release/koy-sign public "$TMP/issuer.key") forge script script/pq/DeployPQ.s.sol --rpc-url $RPC --private-key "$OWNER_KEY" --broadcast) > "$TMP/deploy.log" 2>&1 || { cat "$TMP/deploy.log"; exit 1; }
+(cd contracts && PQ_OWNER=$(../target/release/koy-sign public "$TMP/owner.key") PQ_ISSUER=$(../target/release/koy-sign public "$TMP/issuer.key") forge script script/pq/DeployPQ.s.sol --rpc-url $RPC --private-key "$OWNER_KEY" --broadcast) > "$TMP/deploy.log" 2>&1 || { cat "$TMP/deploy.log"; exit 1; }
 export ATTESTATION_REGISTRY_ADDRESS=$(grep -oP 'ATTESTATION_REGISTRY_ADDRESS=\K0x\w+' "$TMP/deploy.log" | head -1) MEMBERS_ADDRESS=$(grep -oP 'MEMBERS_ADDRESS=\K0x\w+' "$TMP/deploy.log" | head -1)
 echo "registry $ATTESTATION_REGISTRY_ADDRESS members $MEMBERS_ADDRESS"
 psql -q "$BASE" -c "CREATE DATABASE $DB"

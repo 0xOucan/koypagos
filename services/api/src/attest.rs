@@ -127,3 +127,12 @@ pub async fn relay(db: &PgPool, cfg: &Config, http: &reqwest::Client) -> sqlx::R
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    /// The app computes the same (apps/web/src/lib/chain.test.ts), and so does `cast keccak`.
+    #[test]
+    fn the_onchain_code_comes_from_the_account() {
+        assert_eq!(super::subject_of("koy_0123456789abcdef0123456789abcdef01234567"), "26d20316f31e39daa7eac5aa5bd08df1f1f75e1b926779662682700b8c0d0b14");
+    }
+}

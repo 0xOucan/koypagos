@@ -12,7 +12,9 @@
 | Cifrado híbrido X-Wing (ML-KEM-768 y X25519) | Sigue siendo seguro si falla uno de los dos; combinación publicada, no propia | Llave de 1216 bytes y 1120 más por mensaje; biblioteca sin auditoría independiente |
 | La llave híbrida se anuncia en el bit de la llave X25519 que el algoritmo ignora | Las apps anteriores siguen funcionando y el servidor no puede ocultar la llave nueva | Un detalle poco común, explicado en el código |
 | Dos contratos, solo hechos y pertenencia | Lo demás no gana nada con ser público | La reputación depende de que KOY firme con honestidad |
-| Semaphore ya desplegado, no un circuito propio | Auditado y probado por otros | Ceremonia y código ajenos |
+| Circuito STARK propio en lugar de Semaphore | Solo usa funciones hash: sin ceremonia y diseñado para resistir a una computadora cuántica | Sin auditoría; prueba de 120 KB y 9.5 millones de gas |
+| Firmas SLH-DSA (FIPS 205) para hechos, altas y dueño | Estándar de NIST basado solo en hashes; su llave pública cabe en 32 bytes | Firma de 7,856 bytes; casi un millón de gas por hecho |
+| El código de un perfil en la cadena se calcula desde su cuenta | Cualquiera comprueba de quién es un registro sin creerle a KOY | Quien conozca una cuenta puede buscar sus hechos |
 | Relayer en otro servidor, con tareas fijas | Si cae, los cobros siguen; si lo roban, no hay datos personales | Dos servidores |
 | Sin CURP ni "identidad verificada" | No hay proveedor autorizado contratado | Solo decimos "activó con un banco" |
 | Sin correo, analítica ni cookies | Cada dato guardado es un riesgo | Menos métricas de uso |

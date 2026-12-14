@@ -25,7 +25,7 @@ jobs:
       - run: rustup toolchain install 1.97.1 --profile minimal -c clippy && rustup default 1.97.1
       - run: pnpm install --frozen-lockfile && pnpm --filter @koy/sdk build
       - run: make lint
-      - run: cd contracts && forge test --no-match-path '*ork*'
+      - run: make contracts-test circuit-test
       - run: cargo test --workspace && pnpm -r test
       - run: scripts/gen-openapi.sh && git diff --exit-code packages/sdk-ts
       - run: pnpm exec playwright install --with-deps chromium --only-shell && scripts/e2e.sh

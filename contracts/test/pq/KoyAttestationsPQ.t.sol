@@ -33,9 +33,10 @@ contract KoyAttestationsPQTest is Signs {
     }
 
     function _setIssuer(bytes32 who, bool allowed, uint256 nonce) internal pure returns (bytes32) {
-        return keccak256(
-            abi.encode(keccak256("SetIssuer(bytes32 issuer,bool allowed,uint256 nonce)"), who, allowed, nonce)
-        );
+        return
+            keccak256(
+                abi.encode(keccak256("SetIssuer(bytes32 issuer,bool allowed,uint256 nonce)"), who, allowed, nonce)
+            );
     }
 
     function _setPaused(bool paused, uint256 nonce) internal pure returns (bytes32) {

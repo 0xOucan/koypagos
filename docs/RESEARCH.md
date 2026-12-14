@@ -18,7 +18,7 @@ Consultado en diciembre de 2026.
 ## Onchain
 
 - Guía usada: ethskills.com. De ahí salen el máximo de tres contratos, hechos onchain y puntajes fuera, y la tabla de transiciones.
-- Semaphore v4 ya está en Base Sepolia. Una prueba generada por nuestro cliente fue aceptada por ese contrato.
+- La versión anterior usaba Semaphore v4 (Groth16) en Base Sepolia. Se cambió por un STARK: ver [POSTQUANTUM.md](POSTQUANTUM.md).
 - Las cuentas públicas de prueba de Anvil tienen código delegado en Base Sepolia. En un fork hay que usar llaves nuevas.
 
 ## Puntos de encuentro

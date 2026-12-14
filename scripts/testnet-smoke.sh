@@ -13,21 +13,25 @@ cleanup() {
   rm -rf "$TMP"
 }
 trap cleanup EXIT
-export ATTESTATION_REGISTRY_ADDRESS=$(field KoyAttestations) ATTESTER_ADDRESS=$(field attester)
+export ATTESTER_PUBLIC_KEY=$(field issuerKey)
 export EVM_CHAIN_ID=84532 RUST_LOG=info RPC=${EVM_RPC_URL:-https://sepolia.base.org}
 export RELAYER_AUTH_SECRET=$(openssl rand -hex 32) IDENTITY_ISSUER_SECRET=$(openssl rand -hex 32)
-export RELAYER_PRIVATE_KEY=$(cat "$K/relayer.key") ATTESTER_PRIVATE_KEY=$(cat "$K/attester.key") EVM_RPC_URL=$RPC
-# Proofs need the full member list, so a test member would break the official group: use a throwaway one.
-export MEMBERS_ADDRESS=$(cd contracts && forge create src/KoyMembers.sol:KoyMembers --rpc-url "$RPC" --keystore "$K/keystore/deployer" --password-file "$K/pass" --broadcast --json --constructor-args "$(cd .. && field owner)" "$ATTESTER_ADDRESS" "$(cd .. && field semaphore)" | grep -oP '"deployedTo":\s*"\K0x\w+')
-echo "throwaway KoyMembers $MEMBERS_ADDRESS"
+export RELAYER_PRIVATE_KEY=$(cat "$K/relayer.key") ATTESTER_PRIVATE_KEY=$(cat "$K/pq-attester.key") EVM_RPC_URL=$RPC
+# Simulated payments must not reach the official registry, and a test member would break the official
+# group (proofs need the full member list): use throwaway contracts with the same keys and verifier.
+create() { (cd contracts && forge create "src/pq/$1.sol:$1" --rpc-url "$RPC" --keystore "$K/keystore/deployer" --password-file "$K/pass" --broadcast --json --constructor-args "${@:2}" | grep -oP '"deployedTo":\s*"\K0x\w+'); }
+export ATTESTATION_REGISTRY_ADDRESS=$(create KoyAttestationsPQ "$(field ownerKey)" "$ATTESTER_PUBLIC_KEY")
+sleep 4 # public nodes may still answer with the previous nonce
+export MEMBERS_ADDRESS=$(create KoyMembersPQ "$(field ownerKey)" "$ATTESTER_PUBLIC_KEY" "$(field KoyMembersVerifier)" "$(field Poseidon2BB24Hasher)")
+echo "throwaway registry $ATTESTATION_REGISTRY_ADDRESS members $MEMBERS_ADDRESS"
 PG=$(openssl rand -hex 12); export POSTGRES_PASSWORD=$PG DATABASE_URL=postgres://koy:$PG@127.0.0.1:5432/koy
 podman pod create --name koy-smoke -p 127.0.0.1:8080:8080 -p 127.0.0.1:8090:8090 >/dev/null
 podman run -d --pod koy-smoke --name koy-smoke-db -e POSTGRES_USER=koy -e POSTGRES_DB=koy -e POSTGRES_PASSWORD docker.io/library/postgres:17-alpine >/dev/null
 # Each container gets only its own variables: the relayer never sees the attester key or the database.
-podman run -d --pod koy-smoke --name koy-smoke-relayer --read-only --tmpfs /data:mode=1777 --cap-drop ALL -e BIND=0.0.0.0:8090 -e RELAYER_DB=/data/relayer.db -e RELAYER_AUTH_SECRET -e EVM_RPC_URL -e EVM_CHAIN_ID -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e ATTESTER_ADDRESS -e RELAYER_PRIVATE_KEY -e RUST_LOG koy-relayer:0.1.0 >/dev/null
+podman run -d --pod koy-smoke --name koy-smoke-relayer --read-only --tmpfs /data:mode=1777 --cap-drop ALL -e BIND=0.0.0.0:8090 -e RELAYER_DB=/data/relayer.db -e RELAYER_AUTH_SECRET -e EVM_RPC_URL -e EVM_CHAIN_ID -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e ATTESTER_PUBLIC_KEY -e RELAYER_PRIVATE_KEY -e RUST_LOG "koy-relayer:${TAG:-0.1.0}" >/dev/null
 until podman exec koy-smoke-db pg_isready -h 127.0.0.1 -U koy >/dev/null 2>&1; do sleep 1; done
-podman run -d --pod koy-smoke --name koy-smoke-api --read-only --cap-drop ALL -e BIND=0.0.0.0:8080 -e PAYMENT_MODE=demo -e DATABASE_URL -e IDENTITY_ISSUER_SECRET -e ATTESTER_PRIVATE_KEY -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e EVM_CHAIN_ID -e RELAYER_INTERNAL_URL=http://127.0.0.1:8090 -e RELAYER_AUTH_SECRET -e RUST_LOG koy-api:0.1.0 >/dev/null
-scripts/fetch-zk-artifacts.sh; pnpm --filter @koy/web build >/dev/null
+podman run -d --pod koy-smoke --name koy-smoke-api --read-only --cap-drop ALL -e BIND=0.0.0.0:8080 -e PAYMENT_MODE=demo -e DATABASE_URL -e IDENTITY_ISSUER_SECRET -e ATTESTER_PRIVATE_KEY -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e EVM_CHAIN_ID -e RELAYER_INTERNAL_URL=http://127.0.0.1:8090 -e RELAYER_AUTH_SECRET -e RUST_LOG "koy-api:${TAG:-0.1.0}" >/dev/null
+pnpm --filter @koy/web build >/dev/null
 (cd apps/web && exec node_modules/.bin/vite preview >/dev/null) & WEB=$!
 for u in http://localhost:8090/readyz http://localhost:8080/readyz http://localhost:4173; do curl -sf --retry 40 --retry-delay 1 --retry-all-errors -o /dev/null "$u"; done
 pnpm exec playwright test tests/e2e/onchain.spec.ts tests/e2e/koy.spec.ts -g "respaldo|ver un contacto"

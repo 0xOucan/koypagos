@@ -34,13 +34,13 @@ lint: ## Formatting, types and static checks
 	pnpm exec eslint .
 	pnpm -r typecheck
 	cd contracts && forge fmt --check
-contracts-test: ## Unit and fuzz tests; fork tests run with FORK=1
-	cd contracts && forge test $(if $(FORK),,--no-match-path '*ork*')
-pq-test: ## Post-quantum membership proof: circuit and contracts (minutes)
+contracts-test: ## Contracts, with real hash-based signatures and proofs
+	cargo build --release -p koy-sign
+	cd contracts && forge test
+circuit-test: ## The membership circuit (minutes)
 	cd crates/koy-members-stark && cargo test --release
-	cd contracts && FOUNDRY_PROFILE=pq forge test
-contracts-deploy-testnet: ## Deploy to Base Sepolia. Needs CONTRACT_OWNER, ATTESTER_ADDRESS, ACCOUNT
-	cd contracts && forge script script/Deploy.s.sol --rpc-url $${EVM_RPC_URL:-https://sepolia.base.org} --account $${ACCOUNT:?keystore name} --broadcast
+contracts-deploy-testnet: ## Deploy to Base Sepolia. Needs PQ_OWNER, PQ_ISSUER (koy-sign public FILE), ACCOUNT pays the gas
+	cd contracts && forge script script/pq/DeployPQ.s.sol --rpc-url $${EVM_RPC_URL:-https://sepolia.base.org} --account $${ACCOUNT:?keystore name} --broadcast
 sdk-build: ## Regenerate OpenAPI types and build the SDK
 	scripts/gen-openapi.sh
 site: ## Build web app, public site and API reference

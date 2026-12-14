@@ -1,15 +1,26 @@
 {
   "chainId": 84532,
   "network": "Base Sepolia",
-  "KoyAttestations": "0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206",
-  "KoyMembers": "0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0",
-  "semaphore": "0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245",
-  "owner": "0x4B88263702831821e77A08d7421520cD91b3Ec7B",
-  "attester": "0x3dCa98394a3B5a5f0EfA4d7470E1E66026aeEaBc",
+  "status": "unaudited, testnet only",
+  "KoyAttestationsPQ": "0x7711E2eF67f47291a0A98e8Db9b35C74a3F758d7",
+  "KoyMembersPQ": "0x891bd3a9EC300Ff103cCAc8Eb8D7D61f608ad854",
+  "KoyMembersVerifier": "0xB58a5c9F150611bF1eB4B25836F8534ca21FeA30",
+  "Poseidon2BB24Hasher": "0x818A50E53a46136601e9911a0801B87e86CC7D0e",
+  "signatures": "SLH-DSA-SHA2-128s (FIPS 205)",
+  "ownerKey": "0xc4feced718f9276f5a66af4dd81d30a34be3ac8527a1ff3a1a13de002e8ef0d5",
+  "issuerKey": "0x0e5545eae5083f946678d68ffc28fd9d9b8cba1d73024ba5f13966dc7c76e82f",
+  "sourceVerified": "https://base-sepolia.blockscout.com",
   "relayer": "0x9170EF3559B83e7Bd1Cb2F7d6a33C287B6eD3b44",
-  "transactions": [
-    "0xeb6b427347170d62844cd63b096a942135e612f02c2e6f10168b14a70f74d284",
-    "0x0f59a321cbeb601d5814536cdb948b5bb6e2e3938e89b4851c6b500c0e246e70"
-  ],
-  "block": 71480818
+  "testRun": {
+    "note": "throwaway contracts, same code and keys",
+    "KoyAttestationsPQ": "0xa861Aa937A55e02d4AD7CB72Ce16B883A9521109",
+    "KoyMembersPQ": "0x2D5dC84DDd73258ac5F1a3e5A0F7D9eA0fF0bc0f",
+    "attest": "0x46e2cd4c83aa25f09ef63e46430e45bfd55b4b8119bf9253974f8db4b0e6174a",
+    "addMember": "0xb66cbfaf99732580bacc71fbabf50839c5f91e83a4211468355a2f42318179f3",
+    "endorse": "0xfafc751bf70dc67542126bb0a1012a83eb2a23f3ea7dc4c21197302dce64dbb8"
+  },
+  "previousEcdsa": {
+    "KoyAttestations": "0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206",
+    "KoyMembers": "0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0"
+  }
 }

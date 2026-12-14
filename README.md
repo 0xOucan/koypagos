@@ -62,13 +62,15 @@ Decisiones y razones: [docs/DECISIONS.md](docs/DECISIONS.md). Amenazas: [docs/TH
 
 ## Onchain
 
-Solo lo que gana con ser público: hechos de reputación que KOY no puede ocultar después, y respaldos anónimos que ni KOY puede atribuir. El dinero, los anuncios y los datos personales se quedan fuera.
+Solo lo que gana con ser público: hechos de reputación que nadie puede borrar, y respaldos anónimos que ni KOY puede atribuir. Los contratos solo aceptan firmas y pruebas basadas en funciones hash, diseñadas para resistir a una computadora cuántica. La red Base todavía usa ECDSA. Qué cubre y qué no: [docs/POSTQUANTUM.md](docs/POSTQUANTUM.md). El dinero, los anuncios y los datos personales se quedan fuera.
 
 | Contrato en Base Sepolia (84532) | Dirección |
 |---|---|
-| KoyAttestations | [`0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206`](https://base-sepolia.blockscout.com/address/0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206?tab=read_contract) |
-| KoyMembers | [`0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0`](https://base-sepolia.blockscout.com/address/0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0?tab=read_contract) |
-| Semaphore v4 (de terceros) | `0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245` |
+| KoyAttestationsPQ | [`0x7711E2eF67f47291a0A98e8Db9b35C74a3F758d7`](https://base-sepolia.blockscout.com/address/0x7711E2eF67f47291a0A98e8Db9b35C74a3F758d7?tab=read_contract) |
+| KoyMembersPQ | [`0x891bd3a9EC300Ff103cCAc8Eb8D7D61f608ad854`](https://base-sepolia.blockscout.com/address/0x891bd3a9EC300Ff103cCAc8Eb8D7D61f608ad854?tab=read_contract) |
+| KoyMembersVerifier | [`0xB58a5c9F150611bF1eB4B25836F8534ca21FeA30`](https://base-sepolia.blockscout.com/address/0xB58a5c9F150611bF1eB4B25836F8534ca21FeA30) |
+
+El código de los cuatro contratos (estos y Poseidon2BB24Hasher) está verificado en Blockscout.
 
 Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).
 
@@ -78,7 +80,7 @@ Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).
 
 ## Licencia
 
-[Apache-2.0](LICENSE). Los componentes de terceros conservan la suya; por ejemplo, Semaphore es MIT. Puntos de encuentro © colaboradores de OpenStreetMap, ODbL.
+[Apache-2.0](LICENSE). Los componentes de terceros conservan la suya; ver [crates/vendor](crates/vendor/README.md). Puntos de encuentro © colaboradores de OpenStreetMap, ODbL.
 
 Hecho por [@0xoucan](https://x.com/0xoucan).
 

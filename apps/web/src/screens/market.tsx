@@ -125,7 +125,7 @@ export function Publish() {
   );
 }
 
-const facts: Record<string, string> = { CONTACT_REVEALED: "contactos compartidos", REFUND_CONFIRMED: "devoluciones confirmadas por el comprador", UNRESOLVED_REQUEST: "solicitudes pagadas sin responder", GOODS_COMPLETED: "ventas terminadas", SERVICE_COMPLETED: "servicios terminados", REVIEW_RECEIVED: "opiniones" };
+const facts: Record<string, [string, string]> = { CONTACT_REVEALED: ["contacto compartido", "contactos compartidos"], REFUND_CONFIRMED: ["devolución confirmada por el comprador", "devoluciones confirmadas por el comprador"], UNRESOLVED_REQUEST: ["solicitud pagada sin responder", "solicitudes pagadas sin responder"], GOODS_COMPLETED: ["venta terminada", "ventas terminadas"], SERVICE_COMPLETED: ["servicio terminado", "servicios terminados"] };
 function Reputation({ id }: { id: string }) {
   const { data: r } = useLoad(() => api().reputation.get(id), [id]);
   if (!r) return null;
@@ -134,7 +134,7 @@ function Reputation({ id }: { id: string }) {
     <section className="rounded-3xl bg-card p-5">
       <h2 className="flex items-center gap-2 text-xl"><ShieldCheck aria-hidden />Vendedor {short(id)}</h2>
       {r.averageRating != null ? <p className="mt-2 text-lg"><strong>{r.averageRating.toFixed(1)} de 5</strong> en {r.reviews} {r.reviews === 1 ? "opinión" : "opiniones"}</p> : <p className="mt-2 text-soft">Todavía no tiene opiniones.</p>}
-      <ul className="mt-2">{entries.map(([k, n]) => <li key={k} className={k === "UNRESOLVED_REQUEST" ? "font-semibold text-danger" : ""}>{n} {facts[k]}</li>)}</ul>
+      <ul className="mt-2">{entries.map(([k, n]) => <li key={k} className={k === "UNRESOLVED_REQUEST" ? "font-semibold text-danger" : ""}>{n} {facts[k]?.[n === 1 ? 0 : 1]}</li>)}</ul>
       {r.recentReviews.filter((x) => x.comment).slice(0, 3).map((x, i) => <blockquote key={i} className="mt-3 border-t-2 border-line pt-3">“{x.comment}” <span className="text-soft">{x.rating} de 5, {date(x.createdAt)}</span></blockquote>)}
     </section>
   );

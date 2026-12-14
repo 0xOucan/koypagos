@@ -7,7 +7,7 @@ Antes: `make dev`, dos ventanas de navegador (o un teléfono y una ventana), una
    Si es modo demo, **dilo**: el aviso amarillo está en pantalla.
 3. **Confianza (30 s).** Opinión, perfil y un lugar público para verse. "Si cobra y no contesta en 48 horas, queda en su reputación." Si hay tiempo, enseña la transacción en Base Sepolia.
 4. **Para todos los días (30 s).** Apaga la red y vende un refresco escaneado: "Lupita también vende. Su caja funciona sin internet y cobra con CoDi."
-5. **Cómo se sostiene (20 s).** "Al vendedor le cobraríamos un centavo por contacto, y hasta cinco si es grande. Vender en su tiendita es gratis." Di que es una propuesta: ver [BUSINESS-MODEL.md](BUSINESS-MODEL.md).
+5. **Cómo se sostiene (20 s).** "Al vendedor le cobraríamos 5 centavos por contacto, con los primeros 100 gratis. Su caja es gratis." Di que es una propuesta: ver [BUSINESS-MODEL.md](BUSINESS-MODEL.md).
 6. **Cierre (10 s).** "Código abierto, sin custodiar un peso. koy.: el mercado del barrio donde el spam no entra."
 
 Plan B: los videos o capturas que genera `SHOTS=carpeta make e2e`.

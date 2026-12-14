@@ -19,7 +19,7 @@
         "tags": [
           "identity"
         ],
-        "operationId": "challenge",
+        "operationId": "identity_challenge",
         "requestBody": {
           "content": {
             "application/json": {
@@ -59,7 +59,7 @@
         "tags": [
           "identity"
         ],
-        "operationId": "logout",
+        "operationId": "identity_logout",
         "responses": {
           "204": {
             "description": ""
@@ -77,7 +77,7 @@
         "tags": [
           "identity"
         ],
-        "operationId": "verify",
+        "operationId": "identity_verify",
         "requestBody": {
           "content": {
             "application/json": {
@@ -118,7 +118,7 @@
           "payments"
         ],
         "summary": "Public view of one charge for a guest payer. The token is the capability.",
-        "operationId": "checkout",
+        "operationId": "payments_checkout",
         "parameters": [
           {
             "name": "token",
@@ -158,7 +158,7 @@
         "tags": [
           "system"
         ],
-        "operationId": "public_config",
+        "operationId": "system_public_config",
         "responses": {
           "200": {
             "description": "",
@@ -179,7 +179,7 @@
           "demo"
         ],
         "summary": "DEMO MODE ONLY. Simulates the payer's bank; moves no money. 404 in live mode.",
-        "operationId": "demo_pay",
+        "operationId": "demo_demo_pay",
         "parameters": [
           {
             "name": "token",
@@ -222,7 +222,7 @@
         "tags": [
           "developers"
         ],
-        "operationId": "create_key",
+        "operationId": "developers_create_key",
         "requestBody": {
           "content": {
             "application/json": {
@@ -267,7 +267,7 @@
         "tags": [
           "developers"
         ],
-        "operationId": "revoke_key",
+        "operationId": "developers_revoke_key",
         "parameters": [
           {
             "name": "id",
@@ -305,7 +305,7 @@
         "tags": [
           "developers"
         ],
-        "operationId": "usage",
+        "operationId": "developers_usage",
         "responses": {
           "200": {
             "description": "",
@@ -333,7 +333,7 @@
         "tags": [
           "identity"
         ],
-        "operationId": "enroll",
+        "operationId": "identity_enroll",
         "responses": {
           "200": {
             "description": "",
@@ -368,7 +368,7 @@
         "tags": [
           "identity"
         ],
-        "operationId": "status",
+        "operationId": "identity_status",
         "responses": {
           "200": {
             "description": "",
@@ -393,65 +393,50 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "browse",
+        "operationId": "marketplace_browse",
         "parameters": [
           {
             "name": "q",
-            "in": "path",
+            "in": "query",
             "description": "Text in title or description",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "kind",
-            "in": "path",
-            "required": true,
+            "in": "query",
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "category",
-            "in": "path",
-            "required": true,
+            "in": "query",
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           },
           {
             "name": "before",
-            "in": "path",
+            "in": "query",
             "description": "createdAt of the last item seen",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": "integer",
               "format": "int64"
             }
           },
           {
             "name": "seller",
-            "in": "path",
+            "in": "query",
             "description": "Seller account id",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -475,7 +460,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "create",
+        "operationId": "marketplace_create",
         "requestBody": {
           "content": {
             "application/json": {
@@ -530,7 +515,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "get",
+        "operationId": "marketplace_get",
         "parameters": [
           {
             "name": "id",
@@ -568,7 +553,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "patch",
+        "operationId": "marketplace_patch",
         "parameters": [
           {
             "name": "id",
@@ -623,7 +608,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "make_offer",
+        "operationId": "marketplace_make_offer",
         "parameters": [
           {
             "name": "id",
@@ -678,7 +663,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "photo",
+        "operationId": "marketplace_photo",
         "parameters": [
           {
             "name": "id",
@@ -712,7 +697,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "put_photo",
+        "operationId": "marketplace_put_photo",
         "parameters": [
           {
             "name": "id",
@@ -765,7 +750,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "report",
+        "operationId": "marketplace_report",
         "parameters": [
           {
             "name": "id",
@@ -804,7 +789,7 @@
           "membership"
         ],
         "summary": "Confirmed anonymous endorsements per meeting point.",
-        "operationId": "endorsements",
+        "operationId": "membership_endorsements",
         "responses": {
           "200": {
             "description": "",
@@ -831,7 +816,7 @@
         "tags": [
           "meet"
         ],
-        "operationId": "points",
+        "operationId": "meet_points",
         "responses": {
           "200": {
             "description": "",
@@ -854,7 +839,7 @@
         "tags": [
           "membership"
         ],
-        "operationId": "endorse",
+        "operationId": "membership_endorse",
         "parameters": [
           {
             "name": "id",
@@ -907,7 +892,7 @@
         "tags": [
           "meet"
         ],
-        "operationId": "suggest",
+        "operationId": "meet_suggest",
         "requestBody": {
           "content": {
             "application/json": {
@@ -950,7 +935,7 @@
         "tags": [
           "membership"
         ],
-        "operationId": "group",
+        "operationId": "membership_group",
         "responses": {
           "200": {
             "description": "",
@@ -978,7 +963,7 @@
         "tags": [
           "membership"
         ],
-        "operationId": "join",
+        "operationId": "membership_join",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1026,7 +1011,7 @@
         "tags": [
           "merchants"
         ],
-        "operationId": "create",
+        "operationId": "merchants_create",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1081,7 +1066,7 @@
         "tags": [
           "merchants"
         ],
-        "operationId": "me",
+        "operationId": "merchants_me",
         "responses": {
           "200": {
             "description": "",
@@ -1116,7 +1101,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "offers",
+        "operationId": "marketplace_offers",
         "responses": {
           "200": {
             "description": "",
@@ -1144,7 +1129,7 @@
         "tags": [
           "marketplace"
         ],
-        "operationId": "act_offer",
+        "operationId": "marketplace_act_offer",
         "parameters": [
           {
             "name": "id",
@@ -1199,7 +1184,7 @@
         "tags": [
           "payments"
         ],
-        "operationId": "list",
+        "operationId": "payments_list",
         "responses": {
           "200": {
             "description": "",
@@ -1225,7 +1210,7 @@
         "tags": [
           "payments"
         ],
-        "operationId": "create",
+        "operationId": "payments_create",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1291,7 +1276,7 @@
         "tags": [
           "payments"
         ],
-        "operationId": "get",
+        "operationId": "payments_get",
         "parameters": [
           {
             "name": "id",
@@ -1336,7 +1321,7 @@
         "tags": [
           "payments"
         ],
-        "operationId": "events",
+        "operationId": "payments_events",
         "parameters": [
           {
             "name": "id",
@@ -1384,7 +1369,7 @@
         "tags": [
           "reputation"
         ],
-        "operationId": "review",
+        "operationId": "reputation_review",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1422,7 +1407,7 @@
         "tags": [
           "reputation"
         ],
-        "operationId": "get",
+        "operationId": "reputation_get",
         "parameters": [
           {
             "name": "account_id",
@@ -1462,7 +1447,7 @@
         "tags": [
           "reveal"
         ],
-        "operationId": "list",
+        "operationId": "reveal_list",
         "responses": {
           "200": {
             "description": "",
@@ -1488,7 +1473,7 @@
         "tags": [
           "reveal"
         ],
-        "operationId": "create",
+        "operationId": "reveal_create",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1543,7 +1528,7 @@
         "tags": [
           "reveal"
         ],
-        "operationId": "get",
+        "operationId": "reveal_get",
         "parameters": [
           {
             "name": "id",
@@ -1589,7 +1574,7 @@
           "reveal"
         ],
         "summary": "A reported refund stays unverified until the buyer confirms the money arrived.\nKOY has no bank evidence of refunds.",
-        "operationId": "act",
+        "operationId": "reveal_act",
         "parameters": [
           {
             "name": "id",
@@ -1644,7 +1629,7 @@
         "tags": [
           "reveal"
         ],
-        "operationId": "authorize",
+        "operationId": "reveal_authorize",
         "parameters": [
           {
             "name": "id",
@@ -1699,7 +1684,7 @@
         "tags": [
           "webhooks"
         ],
-        "operationId": "webhook",
+        "operationId": "webhooks_webhook",
         "requestBody": {
           "content": {
             "text/plain": {
@@ -2787,11 +2772,15 @@
             "format": "int64"
           },
           "envelope": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "description": "End-to-end encrypted; only the buyer can open it"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Envelope",
+                "description": "End-to-end encrypted; only the buyer can open it"
+              }
+            ]
           },
           "id": {
             "type": "string"

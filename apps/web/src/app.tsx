@@ -1,0 +1,70 @@
+import { Activity as ActivityIcon, House, Store, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from "react-router";
+import { serverConfig } from "./lib/account";
+import { recover } from "./lib/settle";
+import { Home, Pay, Profile } from "./screens/home";
+import { Activity, ListingPage, Market, Meet, Publish } from "./screens/market";
+import { CashUp, Charge, Inventory, Sales, Sell } from "./screens/shop";
+
+const tabs = [["/", "Inicio", House], ["/mercado", "Mercado", Store], ["/actividad", "Actividad", ActivityIcon], ["/perfil", "Perfil", UserRound]] as const;
+
+function Shell() {
+  const [mode, setMode] = useState<string>();
+  const [offline, setOffline] = useState(!navigator.onLine);
+  const [recovered, setRecovered] = useState(0);
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    const sync = async () => {
+      setOffline(!navigator.onLine);
+      if (!navigator.onLine) return;
+      serverConfig().then((c) => setMode(c.paymentMode), () => {});
+      const n = await recover();
+      if (n) setRecovered((x) => x + n);
+    };
+    void sync();
+    const t = setInterval(sync, 60_000);
+    addEventListener("online", sync); addEventListener("offline", sync);
+    return () => { clearInterval(t); removeEventListener("online", sync); removeEventListener("offline", sync); };
+  }, []);
+  return (
+    <div className="min-h-dvh md:pl-28">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-card focus:p-4">Saltar al contenido</a>
+      <div role="status">
+        {mode === "demo" && <p className="bg-warn px-4 py-2 text-center font-bold text-on-warn">DEMO: los pagos son simulados y no mueven dinero</p>}
+        {offline && <p className="bg-card px-4 py-2 text-center font-semibold">Sin internet. Puedes seguir vendiendo en efectivo.</p>}
+        {recovered > 0 && <p className="bg-lime px-4 py-2 text-center font-semibold text-on-lime">Se confirmaron {recovered} {recovered === 1 ? "pago pendiente" : "pagos pendientes"}. <button type="button" className="min-h-11 px-2 underline" onClick={() => setRecovered(0)}>Entendido</button></p>}
+      </div>
+      <Outlet />
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-card pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-28 md:border-t-0 md:border-r-2">
+        <p aria-hidden className="hidden py-6 text-center font-brand text-3xl font-extrabold text-brand md:block">koy.</p>
+        <ul className="grid grid-cols-4 md:grid-cols-1">
+          {tabs.map(([to, label, Icon]) => <li key={to}><NavLink to={to} end={to === "/"} className="group flex min-h-18 flex-col items-center justify-center gap-1 text-base font-semibold text-soft aria-[current=page]:text-brand"><span className="rounded-full px-5 py-1 group-aria-[current=page]:bg-lime group-aria-[current=page]:text-on-lime"><Icon aria-hidden className="size-6" /></span>{label}</NavLink></li>)}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+export const App = () => (
+  <BrowserRouter>
+    <Routes>
+      <Route path="/pagar/:token" element={<Pay />} />
+      <Route element={<Shell />}>
+        <Route index element={<Home />} />
+        <Route path="vender" element={<Sell />} />
+        <Route path="cobrar" element={<Charge />} />
+        <Route path="inventario" element={<Inventory />} />
+        <Route path="ventas" element={<Sales />} />
+        <Route path="corte" element={<CashUp />} />
+        <Route path="mercado" element={<Market />} />
+        <Route path="mercado/publicar" element={<Publish />} />
+        <Route path="mercado/:id" element={<ListingPage />} />
+        <Route path="actividad" element={<Activity />} />
+        <Route path="encuentro" element={<Meet />} />
+        <Route path="perfil" element={<Profile />} />
+        <Route path="*" element={<Home />} />
+      </Route>
+    </Routes>
+  </BrowserRouter>
+);

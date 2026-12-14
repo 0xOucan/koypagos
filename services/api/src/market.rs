@@ -29,6 +29,7 @@ pub struct Listing {
 macro_rules! listing { ($tail:literal) => { concat!("SELECT id,account_id,kind,title,description,category,condition,price_centavos,area,contact_price_centavos,status,photo IS NOT NULL AS has_photo,created_at FROM listings ", $tail) } }
 
 #[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct Filter { /// Text in title or description
     pub q: Option<String>, pub kind: Option<String>, pub category: Option<String>, /// createdAt of the last item seen
     pub before: Option<i64>, /// Seller account id

@@ -18,7 +18,7 @@ pub struct Reveal {
     /// REQUESTED, PAYMENT_PENDING, PAYMENT_VERIFIED, DATA_DELIVERED, REFUND_REQUESTED, REFUND_VERIFIED, DISPUTED, RESOLVED, CANCELLED
     pub status: String,
     /// End-to-end encrypted; only the buyer can open it
-    #[schema(value_type = Option<Object>)]
+    #[schema(value_type = Option<Envelope>)]
     pub envelope: Option<sqlx::types::Json<Envelope>>,
     pub deadline_at: Option<i64>, pub missed_deadline: bool, pub created_at: i64,
     /// Keys are self-certifying: accountId is derived from authKey, which signs encKey

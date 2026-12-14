@@ -42,11 +42,45 @@ fn setting(db: Db, key: String) -> R<Option<String>> { with(db, |p| p.setting(&k
 #[tauri::command]
 fn set_setting(db: Db, key: String, value: String) -> R<()> { with(db, |p| p.set_setting(&key, &value)) }
 
+#[cfg(target_os = "android")]
+mod secret {
+    use tauri::{plugin::{Builder, PluginHandle, TauriPlugin}, AppHandle, Manager, Runtime};
+    pub struct Secret<R: Runtime>(PluginHandle<R>);
+    #[derive(serde::Deserialize)]
+    struct Read { value: Option<String> }
+
+    /// Registers the Kotlin Keystore bridge. It exposes nothing to the WebView.
+    pub fn init<R: Runtime>() -> TauriPlugin<R> {
+        Builder::new("secret").setup(|app, api| {
+            app.manage(Secret(api.register_android_plugin("mx.koy.app", "SecretPlugin")?));
+            Ok(())
+        }).build()
+    }
+    #[tauri::command]
+    pub async fn read_secret(app: AppHandle) -> Result<Option<String>, String> {
+        app.state::<Secret<tauri::Wry>>().0.run_mobile_plugin::<Read>("read", ()).map(|r| r.value).map_err(|e| e.to_string())
+    }
+    #[tauri::command]
+    pub async fn write_secret(app: AppHandle, value: String) -> Result<(), String> {
+        app.state::<Secret<tauri::Wry>>().0.run_mobile_plugin::<serde_json::Value>("write", serde_json::json!({ "value": value })).map(|_| ()).map_err(|e| e.to_string())
+    }
+}
+#[cfg(not(target_os = "android"))]
+mod secret {
+    const MSG: &str = "La cuenta segura solo está disponible en Android";
+    #[tauri::command]
+    pub async fn read_secret() -> Result<Option<String>, String> { Err(MSG.into()) }
+    #[tauri::command]
+    pub async fn write_secret(value: String) -> Result<(), String> { let _ = value; Err(MSG.into()) }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_barcode_scanner::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(secret::init());
     builder
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
@@ -56,7 +90,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             products, save_product, archive_product, create_sale, attach_payment, complete_codi, cancel_sale,
-            get_sale, sales, unsettled, open_session, current_session, close_session, setting, set_setting
+            get_sale, sales, unsettled, open_session, current_session, close_session, setting, set_setting,
+            secret::read_secret, secret::write_secret
         ])
         .run(tauri::generate_context!())
         .expect("error while running KOY");

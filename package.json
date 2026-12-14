@@ -2,6 +2,7 @@
   "name": "koy",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "license": "MIT OR Apache-2.0",
   "packageManager": "pnpm@11.21.0",
   "scripts": {
@@ -9,5 +10,13 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "eslint . && pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

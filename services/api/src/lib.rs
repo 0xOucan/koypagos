@@ -101,6 +101,13 @@ pub fn router(app: App) -> (Router, utoipa::openapi::OpenApi) {
     let photos = OpenApiRouter::new().routes(routes!(market::put_photo, market::photo)).layer(DefaultBodyLimit::max(8 * 1024 * 1024));
     let (router, mut api) = OpenApiRouter::with_openapi(Doc::openapi()).merge(v1).merge(photos).split_for_parts();
     api.servers.get_or_insert_default();
+    // Handler names repeat across modules; OpenAPI ids must be unique.
+    for item in api.paths.paths.values_mut() {
+        for op in [&mut item.get, &mut item.post, &mut item.put, &mut item.patch, &mut item.delete].into_iter().flatten() {
+            let tag = op.tags.as_ref().and_then(|t| t.first()).cloned().unwrap_or_default();
+            op.operation_id = op.operation_id.take().map(|id| format!("{tag}_{id}"));
+        }
+    }
     let spec = api.clone();
     // No cookies are used, so an open CORS policy grants nothing by itself.
     let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any).expose_headers([HeaderName::from_static("x-request-id")]);
@@ -130,5 +137,20 @@ pub async fn worker(app: App) {
         for q in ["DELETE FROM challenges WHERE expires_at<$1", "DELETE FROM sessions WHERE expires_at<$1"] {
             if let Err(e) = sqlx::query(q).bind(util::now()).execute(&app.db).await { tracing::error!(%e, "cleanup"); }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[tokio::test]
+    async fn openapi_operation_ids_are_unique() {
+        let cfg = Config { bind: String::new(), database_url: String::new(), provider: provider::Provider::demo(), operator_recipient: None, operator_accounts: vec![], enrollment_centavos: 1, issuer_secret: vec![0; 32], attester: None, relayer: None, trust_proxy: false };
+        let (_, api) = router(App::new(PgPool::connect_lazy("postgres://x/x").unwrap(), Arc::new(cfg)));
+        let mut ids: Vec<_> = api.paths.paths.values().flat_map(|i| [&i.get, &i.post, &i.put, &i.patch, &i.delete]).flatten().filter_map(|o| o.operation_id.clone()).collect();
+        let n = ids.len();
+        ids.sort();
+        ids.dedup();
+        assert!(n > 35 && ids.len() == n);
     }
 }

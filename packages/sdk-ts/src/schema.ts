@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["challenge"];
+        post: operations["identity_challenge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29,7 +29,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["logout"];
+        post: operations["identity_logout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -45,7 +45,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["verify"];
+        post: operations["identity_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -60,7 +60,7 @@ export interface paths {
             cookie?: never;
         };
         /** Public view of one charge for a guest payer. The token is the capability. */
-        get: operations["checkout"];
+        get: operations["payments_checkout"];
         put?: never;
         post?: never;
         delete?: never;
@@ -76,7 +76,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["public_config"];
+        get: operations["system_public_config"];
         put?: never;
         post?: never;
         delete?: never;
@@ -95,7 +95,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** DEMO MODE ONLY. Simulates the payer's bank; moves no money. 404 in live mode. */
-        post: operations["demo_pay"];
+        post: operations["demo_demo_pay"];
         delete?: never;
         options?: never;
         head?: never;
@@ -111,7 +111,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_key"];
+        post: operations["developers_create_key"];
         delete?: never;
         options?: never;
         head?: never;
@@ -128,7 +128,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["revoke_key"];
+        delete: operations["developers_revoke_key"];
         options?: never;
         head?: never;
         patch?: never;
@@ -141,7 +141,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["usage"];
+        get: operations["developers_usage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -159,7 +159,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["enroll"];
+        post: operations["identity_enroll"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,7 +173,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["status"];
+        get: operations["identity_status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -189,9 +189,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["browse"];
+        get: operations["marketplace_browse"];
         put?: never;
-        post: operations["create"];
+        post: operations["marketplace_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -205,13 +205,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["marketplace_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["patch"];
+        patch: operations["marketplace_patch"];
         trace?: never;
     };
     "/listings/{id}/offers": {
@@ -223,7 +223,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["make_offer"];
+        post: operations["marketplace_make_offer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -237,8 +237,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["photo"];
-        put: operations["put_photo"];
+        get: operations["marketplace_photo"];
+        put: operations["marketplace_put_photo"];
         post?: never;
         delete?: never;
         options?: never;
@@ -255,7 +255,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["report"];
+        post: operations["marketplace_report"];
         delete?: never;
         options?: never;
         head?: never;
@@ -270,7 +270,7 @@ export interface paths {
             cookie?: never;
         };
         /** Confirmed anonymous endorsements per meeting point. */
-        get: operations["endorsements"];
+        get: operations["membership_endorsements"];
         put?: never;
         post?: never;
         delete?: never;
@@ -286,7 +286,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["points"];
+        get: operations["meet_points"];
         put?: never;
         post?: never;
         delete?: never;
@@ -304,7 +304,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["endorse"];
+        post: operations["membership_endorse"];
         delete?: never;
         options?: never;
         head?: never;
@@ -320,7 +320,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["suggest"];
+        post: operations["meet_suggest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -334,9 +334,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["group"];
+        get: operations["membership_group"];
         put?: never;
-        post: operations["join"];
+        post: operations["membership_join"];
         delete?: never;
         options?: never;
         head?: never;
@@ -352,7 +352,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create"];
+        post: operations["merchants_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -366,7 +366,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["me"];
+        get: operations["merchants_me"];
         put?: never;
         post?: never;
         delete?: never;
@@ -382,7 +382,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["offers"];
+        get: operations["marketplace_offers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -400,7 +400,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["act_offer"];
+        post: operations["marketplace_act_offer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -414,9 +414,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["payments_list"];
         put?: never;
-        post: operations["create"];
+        post: operations["payments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -430,7 +430,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["payments_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -446,7 +446,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["events"];
+        get: operations["payments_events"];
         put?: never;
         post?: never;
         delete?: never;
@@ -464,7 +464,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["review"];
+        post: operations["reputation_review"];
         delete?: never;
         options?: never;
         head?: never;
@@ -478,7 +478,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["reputation_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -494,9 +494,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["reveal_list"];
         put?: never;
-        post: operations["create"];
+        post: operations["reveal_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -510,7 +510,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["reveal_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -532,7 +532,7 @@ export interface paths {
          * A reported refund stays unverified until the buyer confirms the money arrived.
          *     KOY has no bank evidence of refunds.
          */
-        post: operations["act"];
+        post: operations["reveal_act"];
         delete?: never;
         options?: never;
         head?: never;
@@ -548,7 +548,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["authorize"];
+        post: operations["reveal_authorize"];
         delete?: never;
         options?: never;
         head?: never;
@@ -564,7 +564,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["webhook"];
+        post: operations["webhooks_webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -898,8 +898,7 @@ export interface components {
             createdAt: number;
             /** Format: int64 */
             deadlineAt?: number | null;
-            /** @description End-to-end encrypted; only the buyer can open it */
-            envelope?: Record<string, never> | null;
+            envelope?: null | components["schemas"]["Envelope"];
             id: string;
             listingId: string;
             listingTitle: string;
@@ -971,7 +970,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    challenge: {
+    identity_challenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -1002,7 +1001,7 @@ export interface operations {
             };
         };
     };
-    logout: {
+    identity_logout: {
         parameters: {
             query?: never;
             header?: never;
@@ -1019,7 +1018,7 @@ export interface operations {
             };
         };
     };
-    verify: {
+    identity_verify: {
         parameters: {
             query?: never;
             header?: never;
@@ -1050,7 +1049,7 @@ export interface operations {
             };
         };
     };
-    checkout: {
+    payments_checkout: {
         parameters: {
             query?: never;
             header?: never;
@@ -1079,7 +1078,7 @@ export interface operations {
             };
         };
     };
-    public_config: {
+    system_public_config: {
         parameters: {
             query?: never;
             header?: never;
@@ -1098,7 +1097,7 @@ export interface operations {
             };
         };
     };
-    demo_pay: {
+    demo_demo_pay: {
         parameters: {
             query?: never;
             header?: never;
@@ -1129,7 +1128,7 @@ export interface operations {
             };
         };
     };
-    create_key: {
+    developers_create_key: {
         parameters: {
             query?: never;
             header?: never;
@@ -1160,7 +1159,7 @@ export interface operations {
             };
         };
     };
-    revoke_key: {
+    developers_revoke_key: {
         parameters: {
             query?: never;
             header?: never;
@@ -1187,7 +1186,7 @@ export interface operations {
             };
         };
     };
-    usage: {
+    developers_usage: {
         parameters: {
             query?: never;
             header?: never;
@@ -1206,7 +1205,7 @@ export interface operations {
             };
         };
     };
-    enroll: {
+    identity_enroll: {
         parameters: {
             query?: never;
             header?: never;
@@ -1233,7 +1232,7 @@ export interface operations {
             };
         };
     };
-    status: {
+    identity_status: {
         parameters: {
             query?: never;
             header?: never;
@@ -1252,20 +1251,20 @@ export interface operations {
             };
         };
     };
-    browse: {
+    marketplace_browse: {
         parameters: {
-            query?: never;
-            header?: never;
-            path: {
+            query?: {
                 /** @description Text in title or description */
-                q: string | null;
-                kind: string | null;
-                category: string | null;
+                q?: string;
+                kind?: string;
+                category?: string;
                 /** @description createdAt of the last item seen */
-                before: number | null;
+                before?: number;
                 /** @description Seller account id */
-                seller: string | null;
+                seller?: string;
             };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -1280,7 +1279,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    marketplace_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -1319,7 +1318,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    marketplace_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1348,7 +1347,7 @@ export interface operations {
             };
         };
     };
-    patch: {
+    marketplace_patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -1381,7 +1380,7 @@ export interface operations {
             };
         };
     };
-    make_offer: {
+    marketplace_make_offer: {
         parameters: {
             query?: never;
             header?: never;
@@ -1414,7 +1413,7 @@ export interface operations {
             };
         };
     };
-    photo: {
+    marketplace_photo: {
         parameters: {
             query?: never;
             header?: never;
@@ -1443,7 +1442,7 @@ export interface operations {
             };
         };
     };
-    put_photo: {
+    marketplace_put_photo: {
         parameters: {
             query?: never;
             header?: never;
@@ -1474,7 +1473,7 @@ export interface operations {
             };
         };
     };
-    report: {
+    marketplace_report: {
         parameters: {
             query?: never;
             header?: never;
@@ -1497,7 +1496,7 @@ export interface operations {
             };
         };
     };
-    endorsements: {
+    membership_endorsements: {
         parameters: {
             query?: never;
             header?: never;
@@ -1518,7 +1517,7 @@ export interface operations {
             };
         };
     };
-    points: {
+    meet_points: {
         parameters: {
             query?: never;
             header?: never;
@@ -1537,7 +1536,7 @@ export interface operations {
             };
         };
     };
-    endorse: {
+    membership_endorse: {
         parameters: {
             query?: never;
             header?: never;
@@ -1576,7 +1575,7 @@ export interface operations {
             };
         };
     };
-    suggest: {
+    meet_suggest: {
         parameters: {
             query?: never;
             header?: never;
@@ -1607,7 +1606,7 @@ export interface operations {
             };
         };
     };
-    group: {
+    membership_group: {
         parameters: {
             query?: never;
             header?: never;
@@ -1634,7 +1633,7 @@ export interface operations {
             };
         };
     };
-    join: {
+    membership_join: {
         parameters: {
             query?: never;
             header?: never;
@@ -1671,7 +1670,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    merchants_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -1710,7 +1709,7 @@ export interface operations {
             };
         };
     };
-    me: {
+    merchants_me: {
         parameters: {
             query?: never;
             header?: never;
@@ -1737,7 +1736,7 @@ export interface operations {
             };
         };
     };
-    offers: {
+    marketplace_offers: {
         parameters: {
             query?: never;
             header?: never;
@@ -1756,7 +1755,7 @@ export interface operations {
             };
         };
     };
-    act_offer: {
+    marketplace_act_offer: {
         parameters: {
             query?: never;
             header?: never;
@@ -1789,7 +1788,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    payments_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -1808,7 +1807,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    payments_create: {
         parameters: {
             query?: never;
             header: {
@@ -1850,7 +1849,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    payments_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1879,7 +1878,7 @@ export interface operations {
             };
         };
     };
-    events: {
+    payments_events: {
         parameters: {
             query?: never;
             header?: never;
@@ -1908,7 +1907,7 @@ export interface operations {
             };
         };
     };
-    review: {
+    reputation_review: {
         parameters: {
             query?: never;
             header?: never;
@@ -1937,7 +1936,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    reputation_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1966,7 +1965,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    reveal_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -1985,7 +1984,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    reveal_create: {
         parameters: {
             query?: never;
             header: {
@@ -2018,7 +2017,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    reveal_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2047,7 +2046,7 @@ export interface operations {
             };
         };
     };
-    act: {
+    reveal_act: {
         parameters: {
             query?: never;
             header?: never;
@@ -2080,7 +2079,7 @@ export interface operations {
             };
         };
     };
-    authorize: {
+    reveal_authorize: {
         parameters: {
             query?: never;
             header?: never;
@@ -2113,7 +2112,7 @@ export interface operations {
             };
         };
     };
-    webhook: {
+    webhooks_webhook: {
         parameters: {
             query?: never;
             header?: never;

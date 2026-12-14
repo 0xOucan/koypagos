@@ -266,9 +266,10 @@ impl Pos {
         self.query_sales("WHERE created_at>=?1 AND created_at<?2", params![from, to])
     }
     /// CoDi sales to re-check after a restart, including cancelled ones that could
-    /// still settle late.
+    /// still settle late. One without a payment id was interrupted before its QR
+    /// was shown, so nobody can have paid it.
     pub fn unsettled(&self, since: i64) -> Result<Vec<Sale>> {
-        self.query_sales("WHERE method='codi' AND payment_id IS NOT NULL AND status<>'COMPLETED' AND created_at>=?1", params![since])
+        self.query_sales("WHERE method='codi' AND (payment_id IS NOT NULL OR status='PENDING') AND status<>'COMPLETED' AND created_at>=?1", params![since])
     }
 
     fn query_sales(&self, filter: &str, args: &[&dyn rusqlite::ToSql]) -> Result<Vec<Sale>> {

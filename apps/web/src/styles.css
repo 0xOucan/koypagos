@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/urbanist";
+@import "@fontsource-variable/inter";
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-brand: "Urbanist Variable", system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-lime: var(--lime);
+  --color-on-lime: #102b29;
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-on-warn: var(--on-warn);
+}
+:root {
+  --page: #f6f8f4; --card: #ffffff; --ink: #173d34; --soft: #52675f; --line: #d5ddd4;
+  --brand: #17634c; --on-brand: #ffffff; --lime: #b9f68b; --danger: #a3271f; --warn: #ffe9b0; --on-warn: #4a3500;
+  color-scheme: light;
+  font-size: 17px;
+}
+:root[data-theme="dark"] {
+  --page: #102b29; --card: #1c3b36; --ink: #f6f8f4; --soft: #b4c7bd; --line: #38594f;
+  --brand: #b9f68b; --on-brand: #102b29; --danger: #ffb4ab; --warn: #4d3c10; --on-warn: #ffe9b0;
+  color-scheme: dark;
+}
+:root[data-contrast="high"] { --page: #ffffff; --ink: #000000; --soft: #1f2f29; --line: #000000; --brand: #0b4434; }
+:root[data-contrast="high"][data-theme="dark"] { --page: #000000; --card: #0a0f0d; --ink: #ffffff; --soft: #e6efe9; --line: #ffffff; --brand: #cfffa6; }
+:root[data-text="large"] { font-size: 21px; }
+
+@layer base {
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-brand); font-weight: 750; letter-spacing: -0.015em; text-wrap: balance; }
+  button, a, [role="button"], label { touch-action: manipulation; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  input, select, textarea { color: inherit; font: inherit; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(8 24 22 / 0.6); }
+  /* The native camera renders behind the WebView while scanning. */
+  html.scanning, html.scanning body { background: transparent; }
+  html.scanning #root { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

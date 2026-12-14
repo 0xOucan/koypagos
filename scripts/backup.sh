@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${HOST:?HOST=user@server}" "${AGE_RECIPIENT:?AGE_RECIPIENT=age1...}"
+SSH=(-F "${SSH_CONFIG:-$HOME/.ssh/config}")
 umask 077; mkdir -p backups; OUT=backups/koy-$(date -u +%Y%m%dT%H%M%SZ).dump.age
-ssh "$HOST" 'cd koy && docker compose -f docker-compose.app.yml --env-file infra/app.env exec -T db pg_dump -U koy -Fc koy' | age -r "$AGE_RECIPIENT" > "$OUT.part"
+ssh "${SSH[@]}" "$HOST" 'cd koy && docker compose -f docker-compose.app.yml --env-file infra/app.env exec -T db pg_dump -U koy -Fc koy' | age -r "$AGE_RECIPIENT" > "$OUT.part"
 mv "$OUT.part" "$OUT"; ls -l "$OUT"

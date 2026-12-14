@@ -3,14 +3,16 @@
 name: koy-app
 services:
   caddy:
+    image: localhost/koy-web:0.1.0
     build: { context: ., dockerfile: infra/web.Dockerfile }
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
-    environment: { KOY_DOMAIN: "${KOY_DOMAIN:?}", ACME_EMAIL: "${ACME_EMAIL:?}" }
+    environment: { KOY_DOMAIN: "${KOY_DOMAIN:?}" }
     volumes: ["caddy:/data", "./release:/srv/downloads:ro"]
     depends_on: { api: { condition: service_healthy } }
     networks: [edge]
   api:
+    image: localhost/koy-api:0.1.0
     build: { context: ., dockerfile: infra/rust.Dockerfile, args: { BIN: koy-api } }
     restart: unless-stopped
     env_file: infra/app.env

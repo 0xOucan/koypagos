@@ -37,11 +37,11 @@ Dos servidores Linux con Docker, acceso SSH solo con llave y hora sincronizada.
 | | VPS 01 | VPS 02 |
 |---|---|---|
 | Contiene | Caddy, sitio, app, API, Postgres | Relayer |
-| Mínimo | 1 vCPU, 2 GB | 1 vCPU, 1 GB |
+| Mínimo | 1 vCPU, 1 GB y 2 GB de swap | 1 vCPU, 1 GB |
 | Puertos públicos | 22, 80, 443 | 22, 51820/udp |
 | Nunca tiene | La llave del relayer | Llaves de Pey, llave del emisor, base de datos |
 
-Compilar Rust en un servidor de 2 GB es lento y puede agotar la memoria: agrega 4 GB de swap.
+Las imágenes se compilan en tu computadora con Podman (`ENGINE=docker` para Docker) y se envían por SSH. El servidor no compila nada.
 
 ### 1. DNS
 
@@ -95,7 +95,7 @@ make deploy-app HOST=koy@vps01
 curl https://api.tu-dominio/readyz
 ```
 
-Se envía el último commit, no los cambios sin guardar. Para volver atrás: `REF=<commit anterior> make deploy-app HOST=...`. Las migraciones no se revierten: restaura el respaldo si una versión nueva cambió la base.
+Se envía el último commit, no los cambios sin guardar. Para volver atrás: `git checkout <commit anterior>` y repite el comando. Las migraciones no se revierten: restaura el respaldo si una versión nueva cambió la base.
 
 ### 6. Pey
 

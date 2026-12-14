@@ -13,6 +13,7 @@ Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 | `make e2e` | 6 pasan: venta sin internet, cobro y recuperación, contacto pagado y cifrado, botón Atrás, WCAG AA automático en claro y oscuro |
 | `tests/android/smoke.py` | 4 pasan en emulador Android 14 con el APK de producción x86_64 |
 | `make testnet-smoke` | Pasa contra Base Sepolia real con contenedores Podman. Los contadores del perfil coinciden entre base y contrato |
+| CI en GitHub | Pasa completo |
 | `scripts/examples-test.sh` | Los 5 ejemplos terminan |
 
 ## Funciona
@@ -25,15 +26,14 @@ Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 ## Parcial
 
-- **CoDi real:** la integración sigue el contrato publicado de Pey y se probó contra un servidor simulado. **Nunca se ha llamado a la API real de Pey ni se ha hecho un pago real.**
+- **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. Otra app bancaria leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real**, que necesita un servidor público, y un cobro real desde la app de Android.
 - **Accesibilidad:** pasa la revisión automática. Falta probar con TalkBack y con personas mayores.
 - **Servidores:** imágenes construidas y configuración validada. Caddy, WireGuard, `deploy.sh` y `backup.sh` no se han ejecutado en un servidor.
 - **Reportes del mercado:** se guardan, pero no hay panel para atenderlos.
 
 ## Sin probar
 
-- El APK arm64 en un teléfono de verdad; el escáner con cámara; la vibración.
-- El flujo de CI en GitHub.
+- El APK está instalado y abre en una tablet Samsung con Android 16. Faltan el escáner con cámara, la vibración y TalkBack.
 
 ## No está hecho
 

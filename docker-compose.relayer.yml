@@ -3,6 +3,7 @@
 name: koy-relayer
 services:
   relayer:
+    image: localhost/koy-relayer:0.1.0
     build: { context: ., dockerfile: infra/rust.Dockerfile, args: { BIN: koy-relayer } }
     restart: unless-stopped
     env_file: infra/relayer.env

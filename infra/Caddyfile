@@ -1,5 +1,4 @@
 {
-	email {$ACME_EMAIL}
 	servers {
 		# The API needs the real client address for rate limits, nothing else does.
 		client_ip_headers X-Forwarded-For

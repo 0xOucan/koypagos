@@ -11,4 +11,4 @@ PAYMENT_MODE=demo DATABASE_URL="${BASE%/*}/$DB" IDENTITY_ISSUER_SECRET=e2e-e2e-e
 pnpm --filter @koy/web exec vite preview >/dev/null & WEB=$!
 trap 'kill $API $WEB 2>/dev/null || true; wait 2>/dev/null || true; psql -q "$BASE" -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)"' EXIT
 for u in http://localhost:8080/readyz http://localhost:4173; do curl -sf --retry 40 --retry-delay 1 --retry-all-errors -o /dev/null "$u"; done
-pnpm exec playwright test "$@"
+pnpm exec playwright test tests/e2e/koy.spec.ts "$@"

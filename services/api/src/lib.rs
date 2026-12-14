@@ -12,7 +12,7 @@ pub mod reputation;
 pub mod reveal;
 pub mod util;
 
-use axum::{extract::{ConnectInfo, DefaultBodyLimit, Request, State}, http::{HeaderName, Method, StatusCode}, middleware::{self, Next}, response::Response, routing::get, Json, Router};
+use axum::{extract::{ConnectInfo, DefaultBodyLimit, Request, State}, http::{header, HeaderName, Method, StatusCode}, middleware::{self, Next}, response::Response, routing::get, Json, Router};
 use config::Config;
 use error::{ApiError, ApiResult};
 use serde::Serialize;
@@ -110,7 +110,7 @@ pub fn router(app: App) -> (Router, utoipa::openapi::OpenApi) {
     }
     let spec = api.clone();
     // No cookies are used, so an open CORS policy grants nothing by itself.
-    let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any).expose_headers([HeaderName::from_static("x-request-id")]);
+    let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, HeaderName::from_static("idempotency-key")]).expose_headers([HeaderName::from_static("x-request-id")]);
     let r = Router::new()
         .nest("/v1", router)
         .route("/openapi.json", get(move || async move { Json(spec) }))

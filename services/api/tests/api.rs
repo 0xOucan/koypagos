@@ -25,12 +25,13 @@ async fn db() -> PgPool {
     sqlx::migrate!().run(&db).await.unwrap();
     db
 }
-async fn start(live: bool) -> T {
+async fn start(live: bool) -> T { start_with(live, None).await }
+async fn start_with(live: bool, attester: Option<koy_api::attest::Attester>) -> T {
     let pey = MockServer::start().await;
     let provider = if live { Provider::pey(pey.uri(), "pey_key".into(), WH).unwrap() } else { Provider::demo() };
     let cfg = Config {
         bind: String::new(), database_url: String::new(), provider, operator_recipient: None, operator_accounts: vec![], enrollment_centavos: 1,
-        issuer_secret: vec![7; 32], attester: None, relayer: None, trust_proxy: false,
+        issuer_secret: vec![7; 32], attester, relayer: None, trust_proxy: false,
     };
     let app = App::new(db().await, Arc::new(cfg));
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -371,4 +372,25 @@ async fn offers_need_both_sides_and_market_needs_activation() {
     let found = t.get("/listings?q=bici&kind=GOODS", &buyer).await;
     assert_eq!(found.as_array().unwrap().len(), 1);
     assert_eq!(t.get("/listings?q=%25%25", &buyer).await.as_array().unwrap().len(), 0); // wildcards are literals
+}
+
+#[tokio::test]
+async fn one_membership_per_activated_account_and_endorsements_are_bound_to_a_place() {
+    let key = util::hex(&[3; 32]);
+    let a = |b: u8| format!("0x{}", util::hex(&[b; 20]).trim_start_matches("0x"));
+    let attester = koy_api::attest::Attester::new(&key, &a(1), Some(&a(2)), 84532).unwrap();
+    let t = start_with(false, Some(attester)).await;
+    let (member, guest) = (t.activated(1).await, t.user(2).await);
+    assert_eq!(t.call(Method::POST, "/membership", &guest.token, json!({ "commitment": "5" })).await.0, 403);
+    for bad in ["0", "x", ""] { assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": bad })).await.0, 400); }
+    for _ in 0..2 { assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": "5" })).await.0, 204); }
+    assert_eq!(t.call(Method::POST, "/membership", &member.token, json!({ "commitment": "6" })).await.0, 409);
+    // Not listed until the relayer reports it onchain.
+    assert_eq!(t.get("/membership", &guest).await["members"], json!([]));
+    let proof = json!({ "merkleTreeDepth": 16, "merkleTreeRoot": "1", "nullifier": "2", "scope": "3", "points": vec!["1"; 8] });
+    assert_eq!(t.call(Method::POST, "/meet/points/nope/endorse", "", proof.clone()).await.0, 404);
+    let point = t.get("/meet/points", &guest).await[0]["id"].as_str().unwrap().to_owned();
+    assert_eq!(t.call(Method::POST, &format!("/meet/points/{point}/endorse"), "", proof).await.0, 400); // scope of another place
+    // Without contracts the feature says so instead of pretending.
+    assert_eq!(start(false).await.call(Method::GET, "/membership", "", Value::Null).await.0, 503);
 }

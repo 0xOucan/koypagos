@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>koy. Vende y cobra con CoDi</title><meta name="description" content="Punto de venta gratis para negocios pequeños: funciona sin internet y cobra con CoDi directo a tu banco.">
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header><a class="logo" href="/">koy.</a><nav aria-label="Principal"><a href="/#instalar">Instalar</a><a href="/docs/">API</a><a href="/privacidad">Privacidad</a></nav></header>
+<main>
+<section>
+<h1>Vende, cobra y lleva tu inventario desde tu teléfono.</h1>
+<p class="lead">koy. es un punto de venta gratis para tienditas, talleres y personas que venden por su cuenta. Sigue funcionando sin internet y cobra con CoDi directo a tu banco.</p>
+<p><a class="button" href="#instalar">Instalar en Android</a><a class="button quiet" id="web" href="/abrir">Usar en el navegador</a></p>
+</section>
+<section aria-labelledby="que"><h2 id="que">Lo que puedes hacer</h2>
+<dl>
+<div><dt>Vender sin internet</dt><dd>Productos, existencias, ventas en efectivo y corte de caja se guardan en tu teléfono.</dd></div>
+<div><dt>Cobrar con CoDi</dt><dd>Muestras un código QR y tu cliente paga desde la app de su banco. El dinero llega a tu cuenta, nunca a la nuestra.</dd></div>
+<div><dt>Escanear productos</dt><dd>Usa la cámara o un lector USB para buscar y agregar.</dd></div>
+<div><dt>Comprar y ofrecer cerca</dt><dd>Publica cosas o servicios. Tu contacto se comparte cifrado y solo cuando tú lo autorizas.</dd></div>
+<div><dt>Leer sin esfuerzo</dt><dd>Botones grandes, alto contraste, letra grande y soporte para lectores de pantalla.</dd></div>
+</dl></section>
+<section aria-labelledby="instalar"><h2 id="instalar">Instalar en Android</h2>
+<p class="notice">Versión de prueba 0.1.0. Todavía no tiene una auditoría de seguridad externa.</p>
+<ol><li>Descarga el archivo desde este sitio.</li><li>Ábrelo y permite instalar desde tu navegador cuando Android lo pregunte.</li><li>Abre koy. y toca “Vender”. No necesitas crear una cuenta.</li></ol>
+<p><a class="button" href="/descargas/koy-0.1.0.apk">Descargar APK</a><a class="button quiet" href="/descargas/SHA256SUMS">Ver suma SHA-256</a></p>
+<p>Requiere Android 8 o más reciente, de 64 bits.</p></section>
+<section aria-labelledby="api"><h2 id="api">Para quien desarrolla</h2>
+<p>Crea tu llave en Perfil, “Conectar otro sistema”. Los montos van en centavos.</p>
+<pre><code>curl https://api.TU-SERVIDOR/v1/payments \
+  -H "Authorization: Bearer $KOY_API_KEY" \
+  -H "Idempotency-Key: pedido-1042" \
+  -H "Content-Type: application/json" \
+  -d '{"amountCentavos": 15000, "concept": "Pedido 1042"}'</code></pre>
+<p><a class="button quiet" href="/docs/">Abrir la referencia de la API</a></p></section>
+</main>
+<footer><p>koy. es código abierto (MIT o Apache-2.0). Versión 0.1.0, hecha para el Hackatón México 2026. Koy no es un banco ni una institución financiera, y no está afiliada a Banco de México ni a Pey.</p><p><a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos</a></p></footer>
+</body>
+</html>

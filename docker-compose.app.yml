@@ -1,0 +1,37 @@
+# VPS 01: site, web app, API, worker (inside the API) and Postgres.
+# docker compose -f docker-compose.app.yml --env-file infra/app.env up -d --build
+name: koy-app
+services:
+  caddy:
+    build: { context: ., dockerfile: infra/web.Dockerfile }
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { KOY_DOMAIN: "${KOY_DOMAIN:?}", ACME_EMAIL: "${ACME_EMAIL:?}" }
+    volumes: ["caddy:/data", "./release:/srv/downloads:ro"]
+    depends_on: { api: { condition: service_healthy } }
+    networks: [edge]
+  api:
+    build: { context: ., dockerfile: infra/rust.Dockerfile, args: { BIN: koy-api } }
+    restart: unless-stopped
+    env_file: infra/app.env
+    environment:
+      BIND: 0.0.0.0:8080
+      TRUST_PROXY: "true"
+      DATABASE_URL: postgres://koy:${POSTGRES_PASSWORD:?}@db:5432/koy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/readyz"], interval: 10s, retries: 12 }
+    depends_on: { db: { condition: service_healthy } }
+    networks: [edge, data]
+  db:
+    image: docker.io/library/postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: koy, POSTGRES_DB: koy, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "koy"], interval: 5s, retries: 12 }
+    networks: [data]
+volumes: { caddy: {}, db: {} }
+networks:
+  edge: {}
+  data: { internal: true }

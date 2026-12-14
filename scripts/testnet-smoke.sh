@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Runs the real containers (Podman) against Base Sepolia and drives them from a browser.
+# Spends testnet ETH from the relayer wallet. Keys are read from ~/.config/koy-testnet.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+K=${KOY_TESTNET_DIR:-$HOME/.config/koy-testnet}; D=contracts/deployments/84532.json
+TMP=$(mktemp -d); WEB=
+field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' $D "$1"; }
+cleanup() {
+  podman logs koy-smoke-relayer 2>&1 | tail -5 || true
+  podman pod rm -f -t 2 koy-smoke >/dev/null 2>&1 || true
+  [ -z "$WEB" ] || kill "$WEB" 2>/dev/null || true
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
+export ATTESTATION_REGISTRY_ADDRESS=$(field KoyAttestations) ATTESTER_ADDRESS=$(field attester)
+export EVM_CHAIN_ID=84532 RUST_LOG=info RPC=${EVM_RPC_URL:-https://sepolia.base.org}
+export RELAYER_AUTH_SECRET=$(openssl rand -hex 32) IDENTITY_ISSUER_SECRET=$(openssl rand -hex 32)
+export RELAYER_PRIVATE_KEY=$(cat "$K/relayer.key") ATTESTER_PRIVATE_KEY=$(cat "$K/attester.key") EVM_RPC_URL=$RPC
+# Proofs need the full member list, so a test member would break the official group: use a throwaway one.
+export MEMBERS_ADDRESS=$(cd contracts && forge create src/KoyMembers.sol:KoyMembers --rpc-url "$RPC" --keystore "$K/keystore/deployer" --password-file "$K/pass" --broadcast --json --constructor-args "$(cd .. && field owner)" "$ATTESTER_ADDRESS" "$(cd .. && field semaphore)" | grep -oP '"deployedTo":\s*"\K0x\w+')
+echo "throwaway KoyMembers $MEMBERS_ADDRESS"
+PG=$(openssl rand -hex 12); export POSTGRES_PASSWORD=$PG DATABASE_URL=postgres://koy:$PG@127.0.0.1:5432/koy
+podman pod create --name koy-smoke -p 127.0.0.1:8080:8080 -p 127.0.0.1:8090:8090 >/dev/null
+podman run -d --pod koy-smoke --name koy-smoke-db -e POSTGRES_USER=koy -e POSTGRES_DB=koy -e POSTGRES_PASSWORD docker.io/library/postgres:17-alpine >/dev/null
+# Each container gets only its own variables: the relayer never sees the attester key or the database.
+podman run -d --pod koy-smoke --name koy-smoke-relayer --read-only --tmpfs /data:mode=1777 --cap-drop ALL -e BIND=0.0.0.0:8090 -e RELAYER_DB=/data/relayer.db -e RELAYER_AUTH_SECRET -e EVM_RPC_URL -e EVM_CHAIN_ID -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e ATTESTER_ADDRESS -e RELAYER_PRIVATE_KEY -e RUST_LOG koy-relayer:0.1.0 >/dev/null
+until podman exec koy-smoke-db pg_isready -h 127.0.0.1 -U koy >/dev/null 2>&1; do sleep 1; done
+podman run -d --pod koy-smoke --name koy-smoke-api --read-only --cap-drop ALL -e BIND=0.0.0.0:8080 -e PAYMENT_MODE=demo -e DATABASE_URL -e IDENTITY_ISSUER_SECRET -e ATTESTER_PRIVATE_KEY -e ATTESTATION_REGISTRY_ADDRESS -e MEMBERS_ADDRESS -e EVM_CHAIN_ID -e RELAYER_INTERNAL_URL=http://127.0.0.1:8090 -e RELAYER_AUTH_SECRET -e RUST_LOG koy-api:0.1.0 >/dev/null
+scripts/fetch-zk-artifacts.sh; pnpm --filter @koy/web build >/dev/null
+(cd apps/web && exec node_modules/.bin/vite preview >/dev/null) & WEB=$!
+for u in http://localhost:8090/readyz http://localhost:8080/readyz http://localhost:4173; do curl -sf --retry 40 --retry-delay 1 --retry-all-errors -o /dev/null "$u"; done
+BEFORE=$(cast block-number --rpc-url "$RPC")
+pnpm exec playwright test tests/e2e/onchain.spec.ts
+for c in $ATTESTATION_REGISTRY_ADDRESS $MEMBERS_ADDRESS; do echo "== $c"; cast logs --json --address "$c" --from-block "$BEFORE" --rpc-url "$RPC" | python3 -I -c 'import json,sys; [print(int(l["blockNumber"],16), l["transactionHash"]) for l in json.load(sys.stdin)]'; done

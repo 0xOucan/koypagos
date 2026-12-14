@@ -1,0 +1,16 @@
+**/node_modules
+**/target
+**/dist
+.git
+.env*
+**/.env*
+*.keystore
+*.jks
+release
+backups
+test-results
+contracts/lib
+contracts/out
+contracts/cache
+contracts/broadcast
+apps/android/src-tauri/gen

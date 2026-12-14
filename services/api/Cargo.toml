@@ -25,7 +25,6 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = "5"
 utoipa-axum = "0.2"
-utoipa-scalar = { version = "0.3", features = ["axum"] }
 
 [dev-dependencies]
 wiremock = "0.6"

@@ -1,0 +1,16 @@
+# VPS 02: relayer only. It listens on the WireGuard address, never on the internet.
+# docker compose -f docker-compose.relayer.yml --env-file infra/relayer.env up -d --build
+name: koy-relayer
+services:
+  relayer:
+    build: { context: ., dockerfile: infra/rust.Dockerfile, args: { BIN: koy-relayer } }
+    restart: unless-stopped
+    env_file: infra/relayer.env
+    environment: { BIND: 0.0.0.0:8090, RELAYER_DB: /data/relayer.db }
+    ports: ["${WIREGUARD_ADDRESS:?}:8090:8090"]
+    volumes: ["relayer:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/readyz"], interval: 15s, retries: 8 }
+volumes: { relayer: {} }

@@ -6,7 +6,7 @@ koy. — El mercado del barrio donde el spam no entra
 
 ## Resumen
 
-koy. es un mercado de barrio de código abierto donde ver el contacto de un vendedor cuesta desde un centavo. Para un vecino no es nada; para quien manda spam a miles, deja de ser negocio. Se paga con CoDi, de banco a banco, con la API de Pey. El teléfono viaja cifrado de extremo a extremo, la reputación se puede verificar en blockchain y las pruebas de conocimiento cero permiten recomendar un lugar sin revelar quién lo hizo. Incluye un punto de venta con letra grande que vende sin internet. Sin custodiar fondos y sin que nadie necesite criptomonedas.
+koy. es un mercado de barrio de código abierto donde ver el contacto de un vendedor cuesta desde un centavo. Para un vecino no es nada; para quien manda spam a miles, deja de ser negocio. Se paga con CoDi, de banco a banco, con la API de Pey. El teléfono viaja cifrado de extremo a extremo, la reputación se puede verificar en blockchain y las pruebas de conocimiento cero permiten recomendar un lugar sin revelar quién lo hizo. Incluye un punto de venta con letra grande que vende sin internet. koy. nunca custodia el dinero.
 
 ## Descripción
 
@@ -18,12 +18,10 @@ koy. es un mercado de barrio de código abierto donde ver el contacto de un vend
 
 **También incluye.** Un punto de venta con letra grande, pensado para personas mayores: cobra en efectivo sin internet, calcula el cambio y hace el corte de caja.
 
-**Privacidad y confianza.**
+**Privacidad y confianza, con blockchain.**
 - Cifrado de extremo a extremo (X25519 y XChaCha20-Poly1305), con un formato versionado para poder migrar a algoritmos poscuánticos.
 - Reputación: los hechos de cada vendedor se registran en Base Sepolia, una red de pruebas, y nadie puede borrarlos después.
 - Pruebas de conocimiento cero (Semaphore) para recomendar lugares de encuentro sin revelar quién.
-
-Nadie necesita una billetera ni criptomonedas.
 
 **Tecnología.** Rust, TypeScript, React, PostgreSQL, Android (Tauri) y Solidity. Licencia Apache 2.0.
 

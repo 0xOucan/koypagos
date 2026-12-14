@@ -4,6 +4,7 @@ pub mod config;
 pub mod error;
 pub mod market;
 pub mod meet;
+pub mod membership;
 pub mod merchants;
 pub mod payments;
 pub mod provider;
@@ -94,6 +95,7 @@ pub fn router(app: App) -> (Router, utoipa::openapi::OpenApi) {
         .routes(routes!(reveal::create, reveal::list)).routes(routes!(reveal::get)).routes(routes!(reveal::authorize)).routes(routes!(reveal::act))
         .routes(routes!(reputation::get)).routes(routes!(reputation::review))
         .routes(routes!(meet::points)).routes(routes!(meet::suggest))
+        .routes(routes!(membership::join, membership::group)).routes(routes!(membership::endorse)).routes(routes!(membership::endorsements))
         .routes(routes!(auth::create_key)).routes(routes!(auth::revoke_key)).routes(routes!(auth::usage))
         .layer(DefaultBodyLimit::max(64 * 1024));
     let photos = OpenApiRouter::new().routes(routes!(market::put_photo, market::photo)).layer(DefaultBodyLimit::max(8 * 1024 * 1024));

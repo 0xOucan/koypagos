@@ -1,0 +1,3003 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KOY API",
+    "description": "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.",
+    "license": {
+      "name": "MIT OR Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/v1"
+    }
+  ],
+  "paths": {
+    "/auth/challenge": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "operationId": "challenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeRes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/verify": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "operationId": "verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/{token}": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Public view of one charge for a guest payer. The token is the capability.",
+        "operationId": "checkout",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "operationId": "public_config",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demo/checkout/{token}/pay": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "DEMO MODE ONLY. Simulates the payer's bank; moves no money. 404 in live mode.",
+        "operationId": "demo_pay",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoPay"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/developers/keys": {
+      "post": {
+        "tags": [
+          "developers"
+        ],
+        "operationId": "create_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/developers/keys/{id}": {
+      "delete": {
+        "tags": [
+          "developers"
+        ],
+        "operationId": "revoke_key",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/developers/usage": {
+      "get": {
+        "tags": [
+          "developers"
+        ],
+        "operationId": "usage",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeyUsage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/identity/enroll": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "operationId": "enroll",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/identity/status": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/listings": {
+      "get": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "browse",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "path",
+            "description": "Text in title or description",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "before",
+            "in": "path",
+            "description": "createdAt of the last item seen",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "seller",
+            "in": "path",
+            "description": "Seller account id",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Listing"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewListing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/listings/{id}": {
+      "get": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchListing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/listings/{id}/offers": {
+      "post": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "make_offer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOffer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/listings/{id}/photo": {
+      "get": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "photo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "put_photo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/listings/{id}/report": {
+      "post": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/meet/endorsements": {
+      "get": {
+        "tags": [
+          "membership"
+        ],
+        "summary": "Confirmed anonymous endorsements per meeting point.",
+        "operationId": "endorsements",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meet/points": {
+      "get": {
+        "tags": [
+          "meet"
+        ],
+        "operationId": "points",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Point"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meet/points/{id}/endorse": {
+      "post": {
+        "tags": [
+          "membership"
+        ],
+        "operationId": "endorse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Proof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meet/suggest": {
+      "post": {
+        "tags": [
+          "meet"
+        ],
+        "operationId": "suggest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Suggest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Suggestion"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/membership": {
+      "get": {
+        "tags": [
+          "membership"
+        ],
+        "operationId": "group",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupInfo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "membership"
+        ],
+        "operationId": "join",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Join"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/merchants": {
+      "post": {
+        "tags": [
+          "merchants"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMerchant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Merchant"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/merchants/me": {
+      "get": {
+        "tags": [
+          "merchants"
+        ],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Merchant"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/offers": {
+      "get": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "offers",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Offer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/offers/{id}/action": {
+      "post": {
+        "tags": [
+          "marketplace"
+        ],
+        "operationId": "act_offer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payment"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique per charge; safe to retry",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/payments/{id}": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/payments/{id}/events": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "events",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentEvent"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/reputation/reviews": {
+      "post": {
+        "tags": [
+          "reputation"
+        ],
+        "operationId": "review",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/reputation/{account_id}": {
+      "get": {
+        "tags": [
+          "reputation"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reputation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reveal/requests": {
+      "get": {
+        "tags": [
+          "reveal"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reveal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "reveal"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReveal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevealStarted"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/reveal/requests/{id}": {
+      "get": {
+        "tags": [
+          "reveal"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reveal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/reveal/requests/{id}/action": {
+      "post": {
+        "tags": [
+          "reveal"
+        ],
+        "summary": "A reported refund stays unverified until the buyer confirms the money arrived.\nKOY has no bank evidence of refunds.",
+        "operationId": "act",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevealAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reveal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/reveal/requests/{id}/authorize": {
+      "post": {
+        "tags": [
+          "reveal"
+        ],
+        "operationId": "authorize",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Authorize"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reveal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/webhooks/pey": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhook",
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Authorize": {
+        "type": "object",
+        "required": [
+          "envelope",
+          "consent"
+        ],
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "description": "The seller confirms the data is their own"
+          },
+          "envelope": {
+            "$ref": "#/components/schemas/Envelope"
+          }
+        }
+      },
+      "ChallengeReq": {
+        "type": "object",
+        "required": [
+          "authKey"
+        ],
+        "properties": {
+          "authKey": {
+            "type": "string",
+            "description": "Ed25519 public key, hex"
+          }
+        }
+      },
+      "ChallengeRes": {
+        "type": "object",
+        "required": [
+          "message",
+          "challenge"
+        ],
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Sign this exact text"
+          }
+        }
+      },
+      "Checkout": {
+        "type": "object",
+        "required": [
+          "amountCentavos",
+          "concept",
+          "mode",
+          "status",
+          "expiresAt"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "concept": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "merchantName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": "string"
+          },
+          "qrString": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatedKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "apiKey"
+        ],
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Shown only once"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "DemoPay": {
+        "type": "object",
+        "properties": {
+          "amountCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Overrides the amount to demonstrate reconciliation",
+            "default": null
+          },
+          "payer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Synthetic 18-digit payer account",
+            "default": null
+          }
+        }
+      },
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "v",
+          "ephemeralKey",
+          "nonce",
+          "ciphertext",
+          "signature"
+        ],
+        "properties": {
+          "ciphertext": {
+            "type": "string"
+          },
+          "ephemeralKey": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "v": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "not_found"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Fact": {
+        "type": "object",
+        "required": [
+          "uid",
+          "kind",
+          "mode",
+          "createdAt",
+          "relayStatus"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "relayStatus": {
+            "type": "string",
+            "description": "QUEUED, SENT, CONFIRMED or FAILED"
+          },
+          "txHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uid": {
+            "type": "string"
+          }
+        }
+      },
+      "GroupInfo": {
+        "type": "object",
+        "required": [
+          "members",
+          "chainId",
+          "contract"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "contract": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Semaphore commitments in onchain order. Check the root onchain if you do not trust this list."
+          }
+        }
+      },
+      "IdentityStatus": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "assurances",
+          "enrollmentCentavos"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "assurances": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "REGISTERED, PAYMENT_ACTIVATED, MERCHANT_AUTHORIZED. IDENTITY_VERIFIED is never issued in v0.1."
+          },
+          "enrollmentCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "merchantId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Join": {
+        "type": "object",
+        "required": [
+          "commitment"
+        ],
+        "properties": {
+          "commitment": {
+            "type": "string",
+            "description": "Semaphore identity commitment, decimal"
+          }
+        }
+      },
+      "KeyUsage": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "calls",
+          "createdAt"
+        ],
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Listing": {
+        "type": "object",
+        "required": [
+          "id",
+          "accountId",
+          "kind",
+          "title",
+          "description",
+          "category",
+          "priceCentavos",
+          "area",
+          "contactPriceCentavos",
+          "status",
+          "hasPhoto",
+          "createdAt"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Seller pseudonym"
+          },
+          "area": {
+            "type": "string",
+            "description": "Neighbourhood-level zone, never an address"
+          },
+          "category": {
+            "type": "string"
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactPriceCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "description": "0 = the seller answers contact requests for free"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string"
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "GOODS or SERVICES"
+          },
+          "priceCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Merchant": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "recipientStatus",
+          "createdAt"
+        ],
+        "properties": {
+          "clabeLast4": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipientError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipientStatus": {
+            "type": "string",
+            "description": "PENDING, PROCESSING, ACTIVE or ERROR. Bank activation can take 5 business days."
+          }
+        }
+      },
+      "NewKey": {
+        "type": "object",
+        "required": [
+          "name",
+          "scopes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "payments:write, payments:read, listings:read"
+          }
+        }
+      },
+      "NewListing": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "description",
+          "category",
+          "priceCentavos",
+          "area"
+        ],
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "GOODS only: NEW, GOOD or USED"
+          },
+          "contactPriceCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "priceCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "NewMerchant": {
+        "type": "object",
+        "required": [
+          "name",
+          "acceptsTerms"
+        ],
+        "properties": {
+          "acceptsTerms": {
+            "type": "boolean",
+            "description": "The merchant owns the account and accepts Pey's terms (clause 5.4)"
+          },
+          "clabe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "18-digit CLABE. Forwarded to Pey; KOY keeps only the last 4 digits."
+          },
+          "isBusiness": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "description": "Legal name of the account holder"
+          }
+        }
+      },
+      "NewOffer": {
+        "type": "object",
+        "required": [
+          "amountCentavos"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meetingPointId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "From GET /meet/points"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "NewPayment": {
+        "type": "object",
+        "required": [
+          "amountCentavos",
+          "concept"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "concept": {
+            "type": "string",
+            "description": "Shown to the payer, up to 40 characters"
+          },
+          "expiresIn": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Seconds, 360 to 86400. Default 900."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your own order id"
+          }
+        }
+      },
+      "NewReveal": {
+        "type": "object",
+        "required": [
+          "listingId",
+          "scope"
+        ],
+        "properties": {
+          "listingId": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "NewReview": {
+        "type": "object",
+        "required": [
+          "eventId",
+          "rating"
+        ],
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string",
+            "description": "Completed offer or delivered contact request you took part in"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Offer": {
+        "type": "object",
+        "required": [
+          "id",
+          "listingId",
+          "listingTitle",
+          "listingKind",
+          "sellerId",
+          "buyerId",
+          "amountCentavos",
+          "message",
+          "status",
+          "buyerDone",
+          "sellerDone",
+          "createdAt"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "buyerDone": {
+            "type": "boolean"
+          },
+          "buyerId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "listingKind": {
+            "type": "string"
+          },
+          "listingTitle": {
+            "type": "string"
+          },
+          "meetingPointId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "sellerDone": {
+            "type": "boolean"
+          },
+          "sellerId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "OPEN, ACCEPTED, REJECTED, WITHDRAWN, COMPLETED"
+          }
+        }
+      },
+      "OfferAction": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "accept, reject (seller); withdraw (buyer); complete (each side confirms)"
+          }
+        }
+      },
+      "PatchListing": {
+        "type": "object",
+        "properties": {
+          "priceCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ACTIVE, PAUSED or CLOSED"
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "id",
+          "purpose",
+          "amountCentavos",
+          "concept",
+          "mode",
+          "status",
+          "late",
+          "extraPayments",
+          "checkoutToken",
+          "expiresAt",
+          "createdAt"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "checkoutToken": {
+            "type": "string",
+            "description": "Opens the public payment page for this charge only"
+          },
+          "concept": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "extraPayments": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Additional transfers received for the same QR; the merchant owes a refund"
+          },
+          "id": {
+            "type": "string"
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Settled after the QR expired"
+          },
+          "mode": {
+            "type": "string",
+            "description": "\"live\" or \"demo\". A demo payment never moves money."
+          },
+          "paidAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "SALE, REVEAL or ENROLLMENT"
+          },
+          "qrString": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Encode this text as a QR image"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "CREATED, PENDING, PAID, EXPIRED, FAILED or RECONCILIATION_REQUIRED"
+          }
+        }
+      },
+      "PaymentEvent": {
+        "type": "object",
+        "required": [
+          "kind",
+          "source",
+          "createdAt"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "area",
+          "lat",
+          "lon"
+        ],
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "hours": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          },
+          "name": {
+            "type": "string"
+          },
+          "wheelchair": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "Proof": {
+        "type": "object",
+        "required": [
+          "merkleTreeDepth",
+          "merkleTreeRoot",
+          "nullifier",
+          "scope",
+          "points"
+        ],
+        "properties": {
+          "merkleTreeDepth": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "merkleTreeRoot": {
+            "type": "string"
+          },
+          "nullifier": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicConfig": {
+        "type": "object",
+        "required": [
+          "paymentMode",
+          "enrollmentCentavos",
+          "identityVerification",
+          "attestationsOnchain",
+          "categories"
+        ],
+        "properties": {
+          "attestationsOnchain": {
+            "type": "boolean"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enrollmentCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "identityVerification": {
+            "type": "boolean",
+            "description": "Always false in v0.1: no CURP provider is contracted"
+          },
+          "paymentMode": {
+            "type": "string",
+            "description": "\"live\" or \"demo\""
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Reputation": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "subject",
+          "counts",
+          "reviews",
+          "recentReviews",
+          "events"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "averageRating": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "counts": {
+            "type": "object",
+            "description": "Count per fact. Buying a contact is never counted as a completed job.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            }
+          },
+          "recentReviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "reviews": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Pseudonymous subject used onchain (keyed hash, not reversible by observers)"
+          }
+        }
+      },
+      "Reveal": {
+        "type": "object",
+        "required": [
+          "id",
+          "listingId",
+          "listingTitle",
+          "sellerId",
+          "buyerId",
+          "amountCentavos",
+          "scope",
+          "status",
+          "missedDeadline",
+          "createdAt",
+          "buyerAuthKey",
+          "buyerEncKey",
+          "buyerEncKeySig",
+          "sellerAuthKey"
+        ],
+        "properties": {
+          "amountCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "buyerAuthKey": {
+            "type": "string",
+            "description": "Keys are self-certifying: accountId is derived from authKey, which signs encKey"
+          },
+          "buyerEncKey": {
+            "type": "string"
+          },
+          "buyerEncKeySig": {
+            "type": "string"
+          },
+          "buyerId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deadlineAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "envelope": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "End-to-end encrypted; only the buyer can open it"
+          },
+          "id": {
+            "type": "string"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "listingTitle": {
+            "type": "string"
+          },
+          "missedDeadline": {
+            "type": "boolean"
+          },
+          "paymentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "description": "PHONE or BUSINESS_ADDRESS"
+          },
+          "sellerAuthKey": {
+            "type": "string"
+          },
+          "sellerId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "REQUESTED, PAYMENT_PENDING, PAYMENT_VERIFIED, DATA_DELIVERED, REFUND_REQUESTED, REFUND_VERIFIED, DISPUTED, RESOLVED, CANCELLED"
+          }
+        }
+      },
+      "RevealAction": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "resolve, dispute, confirm_refund (buyer); report_refund (seller)"
+          }
+        }
+      },
+      "RevealStarted": {
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "payment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payment"
+              }
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/Reveal"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "required": [
+          "rating",
+          "comment",
+          "eventKind",
+          "createdAt"
+        ],
+        "properties": {
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "eventKind": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SessionRes": {
+        "type": "object",
+        "required": [
+          "token",
+          "accountId",
+          "expiresAt"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "Suggest": {
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "wheelchair": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Suggestion": {
+        "type": "object",
+        "required": [
+          "point",
+          "kmA",
+          "kmB",
+          "distanceKind"
+        ],
+        "properties": {
+          "distanceKind": {
+            "type": "string",
+            "description": "Always \"straight_line\" in v0.1"
+          },
+          "kmA": {
+            "type": "number",
+            "format": "double"
+          },
+          "kmB": {
+            "type": "number",
+            "format": "double"
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          }
+        }
+      },
+      "VerifyReq": {
+        "type": "object",
+        "required": [
+          "challenge",
+          "signature",
+          "encKey",
+          "encKeySignature"
+        ],
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "encKey": {
+            "type": "string",
+            "description": "X25519 public key, hex, for end-to-end encrypted contact data"
+          },
+          "encKeySignature": {
+            "type": "string",
+            "description": "Ed25519 signature binding encKey to this account"
+          },
+          "signature": {
+            "type": "string"
+          }
+        }
+      },
+      "Zone": {
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token de sesión (koyss_) o llave de desarrollador (koysk_)"
+      }
+    }
+  }
+}

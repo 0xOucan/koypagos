@@ -1,0 +1,28 @@
+{
+  "name": "@koy/crypto",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./membership": "./src/membership.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fixture": "node scripts/fixture.ts"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@semaphore-protocol/core": "^4.14.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~5.9.3",
+    "viem": "^2.58.13",
+    "vitest": "^5.1.2"
+  }
+}

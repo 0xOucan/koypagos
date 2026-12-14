@@ -42,7 +42,7 @@ impl Config {
             return Err("IDENTITY_ISSUER_SECRET must be at least 32 characters".into());
         }
         let attester = match (var("ATTESTER_PRIVATE_KEY"), var("ATTESTATION_REGISTRY_ADDRESS")) {
-            (Some(k), Some(a)) => Some(Attester::new(&k, &a, var("EVM_CHAIN_ID").and_then(|c| c.parse().ok()).unwrap_or(84532))?),
+            (Some(k), Some(a)) => Some(Attester::new(&k, &a, var("MEMBERS_ADDRESS").as_deref(), var("EVM_CHAIN_ID").and_then(|c| c.parse().ok()).unwrap_or(84532))?),
             _ => None,
         };
         let relayer = match (var("RELAYER_INTERNAL_URL"), var("RELAYER_AUTH_SECRET")) {

@@ -64,7 +64,7 @@ pub async fn create(State(app): State<App>, Session(account): Session, Json(r): 
         })?;
         (rec, Some(clabe[14..].to_owned()))
     };
-    let next = (recipient.status != "ACTIVE").then(|| util::now() + 600);
+    let next = (recipient.status != "ACTIVE").then(|| util::now() + 15);
     let m: Merchant = sqlx::query_as(
         "INSERT INTO merchants (id,account_id,name,mode,uses_operator_account,recipient_id,recipient_status,recipient_error,clabe_last4,terms_accepted_at,next_check_at,created_at)
          VALUES ($1,$2,$3,$4,$5,NULLIF($6,''),$7,$8,$9,$10,$11,$10)
@@ -82,16 +82,18 @@ pub async fn me(State(app): State<App>, Session(account): Session) -> ApiResult<
 
 /// Follows bank activation; the webhook usually gets there first.
 pub async fn refresh_pending(app: &App) -> ApiResult<()> {
-    let due: Vec<(String, String)> = sqlx::query_as("SELECT id, recipient_id FROM merchants WHERE next_check_at<=$1 AND recipient_id IS NOT NULL AND mode=$2 LIMIT 20")
+    let due: Vec<(String, String, i64)> = sqlx::query_as("SELECT id, recipient_id, terms_accepted_at FROM merchants WHERE next_check_at<=$1 AND recipient_id IS NOT NULL AND mode=$2 LIMIT 20")
         .bind(util::now()).bind(app.cfg.provider.mode()).fetch_all(&app.db).await?;
-    for (id, rid) in due {
+    for (id, rid, registered) in due {
+        // Some banks activate in seconds, others in days.
+        let wait = if util::now() - registered < 3600 { 30 } else { 1800 };
         let (status, error) = match app.cfg.provider.recipient(&rid).await {
             Ok(r) => (Some(r.status), r.error),
             Err(e) => { tracing::warn!(?e, "recipient status"); (None, None) }
         };
         let done = matches!(status.as_deref(), Some("ACTIVE" | "ERROR"));
         sqlx::query("UPDATE merchants SET recipient_status=COALESCE($2,recipient_status), recipient_error=$3, next_check_at=$4 WHERE id=$1")
-            .bind(id).bind(status).bind(error).bind((!done).then(|| util::now() + 1800)).execute(&app.db).await?;
+            .bind(id).bind(status).bind(error).bind((!done).then(|| util::now() + wait)).execute(&app.db).await?;
     }
     Ok(())
 }

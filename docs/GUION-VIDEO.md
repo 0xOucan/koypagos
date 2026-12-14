@@ -26,7 +26,7 @@ Haz dos tomas. La toma continua es la mejor prueba de que el pago es real.
 1. En la tablet: Mercado, "Tamales por encargo", "Ver contacto por $0.01".
 2. Pagas el QR con Spin.
 3. Se abre el aviso con el contacto (es ficticio y lo dice).
-4. En una computadora, abre el mismo anuncio en app.koypagos.xyz y toca "Ver el último registro en blockchain". La tablet todavía no tiene ese enlace.
+4. En una computadora, abre el mismo anuncio en app.koypagos.xyz y toca "Comprobar en blockchain" y luego "Ver el último registro". La tablet todavía no tiene esos botones.
 
 ## Toma 3: apoyos
 

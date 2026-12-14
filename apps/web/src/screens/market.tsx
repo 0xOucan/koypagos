@@ -5,6 +5,7 @@ import { KoyApiError, type Listing, type NewListing, type Offer, type Payment, t
 import { account, api, hasAccount, withAccount } from "../lib/account";
 import { open as openSecret, seal } from "../lib/contact";
 import { endorse } from "../lib/endorse";
+import { EXPLORER, REGISTRY, onchainCounts } from "../lib/chain";
 import { clock, date, money, parseMoney, uid } from "../lib/format";
 import { celebrate } from "../lib/settings";
 import { Button, Check, Choice, Empty, Field, More, Note, Screen, Select, Sheet, TextArea, useAction, useLoad } from "../ui";
@@ -50,13 +51,13 @@ export function Market() {
 }
 
 /** Explains the one-time activation when the server asks for it. */
-export function Activate({ onDone }: { onDone(): void }) {
+export function Activate({ onClose, onActive }: { onClose(): void; onActive(): void }) {
   const [p, setP] = useState<Payment>();
   const { busy, error, run } = useAction();
-  usePaymentPoll(p, (x) => { setP(x); if (x.status === "PAID" && !x.reason) { celebrate(); onDone(); } });
+  usePaymentPoll(p, (x) => { setP(x); if (x.status === "PAID" && !x.reason) { celebrate(); onActive(); } });
   if (p?.status === "PAID" && p.reason) return <Note tone="error" title="No se activó la cuenta">{p.reason === "bank_account_already_enrolled" ? "Esa cuenta bancaria ya activó otra cuenta de KOY." : "El banco no informó desde qué cuenta se pagó. Escribe a soporte."}</Note>;
   return (
-    <Sheet title="Activa tu cuenta" onClose={onDone}>
+    <Sheet title="Activa tu cuenta" onClose={onClose}>
       {p ? <ChargeView p={p} /> : <>
         <p>Para publicar y tratar con otras personas, haz una sola vez un pago CoDi simbólico desde tu banco. Así evitamos que alguien abra muchas cuentas.</p>
         <p className="text-soft">No verifica tu identidad ni guarda tu número de cuenta: solo una huella que no se puede revertir.</p>
@@ -73,14 +74,14 @@ function usePaymentPoll(p: Payment | undefined, on: (p: Payment) => void) {
     return () => clearInterval(t);
   }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
 }
-/** Runs a marketplace action and opens the activation sheet if it is required. */
+/** Runs a marketplace action. If activation is required, asks for it and then finishes the action. */
 function useGated() {
   const a = useAction();
-  const [gate, setGate] = useState(false);
+  const [gate, setGate] = useState<() => Promise<unknown>>();
   const run = (f: () => Promise<unknown>) => a.run(async () => {
-    try { await f(); } catch (e) { if (e instanceof KoyApiError && e.code === "enrollment_required") setGate(true); else throw e; }
+    try { await f(); } catch (e) { if (e instanceof KoyApiError && e.code === "enrollment_required") setGate(() => f); else throw e; }
   });
-  return { ...a, run, sheet: gate && <Activate onDone={() => setGate(false)} /> };
+  return { ...a, run, sheet: gate && <Activate onClose={() => setGate(undefined)} onActive={() => { setGate(undefined); void run(gate); }} /> };
 }
 
 /** Re-encoding in a canvas drops EXIF and GPS before upload; the server does it again. */
@@ -126,6 +127,25 @@ export function Publish() {
 }
 
 const facts: Record<string, [string, string]> = { CONTACT_REVEALED: ["contacto compartido", "contactos compartidos"], REFUND_CONFIRMED: ["devolución confirmada por el comprador", "devoluciones confirmadas por el comprador"], UNRESOLVED_REQUEST: ["solicitud pagada sin responder", "solicitudes pagadas sin responder"], GOODS_COMPLETED: ["venta terminada", "ventas terminadas"], SERVICE_COMPLETED: ["servicio terminado", "servicios terminados"] };
+/** Lets anyone check a seller's record without trusting this server's answer. */
+function ChainCheck({ subject, tx }: { subject: string; tx: string }) {
+  const [counts, setCounts] = useState<Record<string, number>>();
+  const { busy, error, run } = useAction();
+  const link = "inline-flex min-h-11 items-center underline underline-offset-4";
+  return (
+    <div className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-3">
+      {counts ? <>
+        <h3 className="text-lg">Según la blockchain</h3>
+        <ul>{Object.entries({ ...facts, REVIEW_RECEIVED: ["opinión recibida", "opiniones recibidas"] }).map(([k, t]) => <li key={k}>{counts[k]} {t[counts[k] === 1 ? 0 : 1]}</li>)}</ul>
+        <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Para repetirlo tú, usa la función countsOf con este código:</p>
+        <code className="break-all rounded-xl border-2 border-line p-3 text-sm select-all">{subject}</code>
+        <a className={link} href={`${EXPLORER}/address/${REGISTRY}?tab=read_contract`} target="_blank" rel="noreferrer">Abrir el contrato verificado</a>
+      </> : <Button kind="secondary" busy={busy} onClick={() => run(async () => setCounts(await onchainCounts(subject)))}>Comprobar en blockchain</Button>}
+      {error && <Note tone="error">{error}</Note>}
+      <a className={link} href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer">Ver el último registro</a>
+    </div>
+  );
+}
 function Reputation({ id }: { id: string }) {
   const { data: r } = useLoad(() => api().reputation.get(id), [id]);
   if (!r) return null;
@@ -137,7 +157,7 @@ function Reputation({ id }: { id: string }) {
       {r.averageRating != null ? <p className="mt-2 text-lg"><strong>{r.averageRating.toFixed(1)} de 5</strong> en {r.reviews} {r.reviews === 1 ? "opinión" : "opiniones"}</p> : <p className="mt-2 text-soft">Todavía no tiene opiniones.</p>}
       <ul className="mt-2">{entries.map(([k, n]) => <li key={k} className={k === "UNRESOLVED_REQUEST" ? "font-semibold text-danger" : ""}>{n} {facts[k]?.[n === 1 ? 0 : 1]}</li>)}</ul>
       {r.recentReviews.filter((x) => x.comment).slice(0, 3).map((x, i) => <blockquote key={i} className="mt-3 border-t-2 border-line pt-3">“{x.comment}” <span className="text-soft">{x.rating} de 5, {date(x.createdAt)}</span></blockquote>)}
-      {tx && <a className="mt-3 inline-flex min-h-11 items-center underline" href={`https://sepolia.basescan.org/tx/${tx}`} target="_blank" rel="noreferrer">Ver el último registro en blockchain</a>}
+      {tx && <ChainCheck subject={r.subject} tx={tx} />}
     </section>
   );
 }
@@ -147,6 +167,13 @@ export function ListingPage() {
   const { data: l, error } = useLoad(() => api().listings.get(id), [id]);
   const { data: me } = useLoad(async () => ((await hasAccount()) ? (await account()).id : null));
   const [sheet, setSheet] = useState<"contact" | "offer" | "report">();
+  // Nobody should pay twice for a contact they already have.
+  const { data: paid, reload: reloadPaid } = useLoad(async () => {
+    if (!(await hasAccount())) return undefined;
+    const my = (await account()).id;
+    return (await withAccount((c) => c.reveal.list())).find((r) => r.listingId === id && r.buyerId === my && !["PAYMENT_PENDING", "CANCELLED"].includes(r.status));
+  }, [id]);
+  const [delivered, setDelivered] = useState(false);
   if (error) return <Screen title="Mercado"><Note tone="error">{error instanceof KoyApiError && error.status === 404 ? "Esta publicación ya no existe." : "No se pudo cargar. Revisa tu internet."}</Note></Screen>;
   if (!l) return <Screen title="Mercado"><p>Cargando…</p></Screen>;
   const mine = l.accountId === me;
@@ -159,14 +186,16 @@ export function ListingPage() {
           <p className="flex items-center gap-2 text-soft"><MapPin aria-hidden className="size-5" />{l.area} · {categories[l.category]}{l.condition && ` · ${conditions[l.condition]}`}</p>
           <p className="whitespace-pre-line text-lg">{l.description}</p>
           {mine ? <Mine l={l} /> : l.status === "ACTIVE" ? <>
-            <Button onClick={() => setSheet("contact")}><Lock aria-hidden />{l.contactPriceCentavos ? `Ver contacto por ${money(l.contactPriceCentavos)}` : "Pedir contacto"}</Button>
+            {paid && <Button onClick={() => setDelivered(true)}><Lock aria-hidden />Ver el contacto que ya pediste</Button>}
+            <Button kind={paid ? "secondary" : "primary"} onClick={() => setSheet("contact")}>{!paid && <Lock aria-hidden />}{paid ? "Pedir otro dato" : l.contactPriceCentavos ? `Ver contacto por ${money(l.contactPriceCentavos)}` : "Pedir contacto"}</Button>
             <Button kind="secondary" onClick={() => setSheet("offer")}>Hacer una oferta</Button>
           </> : <Note>Esta publicación está en pausa.</Note>}
         </div>
       </div>
       <Reputation id={l.accountId} />
       {!mine && <Button kind="plain" className="justify-self-start" onClick={() => setSheet("report")}><Flag aria-hidden className="size-5" />Reportar publicación</Button>}
-      {sheet === "contact" && <ContactSheet l={l} onClose={() => setSheet(undefined)} />}
+      {sheet === "contact" && <ContactSheet l={l} onClose={() => { setSheet(undefined); void reloadPaid(); }} />}
+      {delivered && paid && <Sheet title="Tu contacto" onClose={() => setDelivered(false)}><Delivery id={paid.id} /></Sheet>}
       {sheet === "offer" && <OfferSheet l={l} onClose={() => setSheet(undefined)} />}
       {sheet === "report" && <ReportSheet id={l.id} onClose={() => setSheet(undefined)} />}
     </Screen>
@@ -182,22 +211,40 @@ function ContactSheet({ l, onClose }: { l: Listing; onClose(): void }) {
   const go = useNavigate();
   const [scope, setScope] = useState<"PHONE" | "BUSINESS_ADDRESS">("PHONE");
   const [p, setP] = useState<Payment>();
+  const [asked, setAsked] = useState<string>();
   const { busy, error, run, sheet } = useGated();
-  usePaymentPoll(p, (x) => { setP(x); if (x.status === "PAID") { celebrate(); go("/actividad"); } });
+  usePaymentPoll(p, (x) => { setP(x); if (x.status === "PAID") celebrate(); });
   return (
     <Sheet title="Pedir contacto" onClose={onClose}>
-      {p ? <ChargeView p={p} /> : <>
+      {p?.status === "PAID" && asked ? <Delivery id={asked} /> : p ? <ChargeView p={p} /> : <>
         <Choice label="¿Qué necesitas?" value={scope} options={[["PHONE", "Teléfono"], ["BUSINESS_ADDRESS", "Dirección del negocio"]]} onChange={setScope} />
         {l.contactPriceCentavos > 0 && <Note tone="warn" title="Antes de pagar">Los {money(l.contactPriceCentavos)} llegan directo al banco del vendedor. KOY no guarda el dinero ni puede devolverlo. Si no responde en 48 horas, queda registrado en su reputación.</Note>}
         {error && <Note tone="error">{error}</Note>}
         <Button busy={busy} onClick={() => run(async () => {
           const r = await withAccount((c) => c.reveal.request({ listingId: l.id, scope }, { idempotencyKey: uid("rev") }));
+          setAsked(r.request.id);
           if (r.payment) setP(r.payment); else go("/actividad");
         })}>{l.contactPriceCentavos ? `Pagar ${money(l.contactPriceCentavos)} con CoDi` : "Enviar solicitud"}</Button>
       </>}
       {sheet}
     </Sheet>
   );
+}
+/** Stays on screen after the payment until the seller's contact arrives, and opens it. */
+function Delivery({ id }: { id: string }) {
+  const { data, error, reload } = useLoad(async () => {
+    const r = (await withAccount((c) => c.reveal.list())).find((x) => x.id === id);
+    return r?.envelope != null ? { text: await openSecret(r), scope: r.scope } : null;
+  }, [id]);
+  const text = data?.text;
+  useEffect(() => { if (text) return; const t = setInterval(() => void reload(), 2500); return () => clearInterval(t); }, [text, reload]);
+  return <>
+    <Note tone="ok" title="Pago CoDi confirmado">{text ? "Este es el contacto que pediste." : "El vendedor ya recibió tu solicitud."}</Note>
+    {text ? <div><p className="text-soft">{scopes[data.scope]}</p><p className="rounded-2xl border-2 border-line p-4 text-2xl font-semibold select-all">{text}</p></div>
+      : <Note tone="wait" title="Esperando al vendedor">Tu contacto aparecerá aquí. Puedes cerrar esta ventana: también queda guardado en Avisos.</Note>}
+    {error && !text && <Note tone="error">No se pudo abrir todavía. Seguimos intentando.</Note>}
+    <Link to="/actividad" className="inline-flex min-h-14 items-center justify-center font-semibold text-brand underline underline-offset-4">Ver mis contactos en Avisos</Link>
+  </>;
 }
 function OfferSheet({ l, onClose }: { l: Listing; onClose(): void }) {
   const go = useNavigate();

@@ -66,8 +66,8 @@ Solo lo que gana con ser público: hechos de reputación que KOY no puede oculta
 
 | Contrato en Base Sepolia (84532) | Dirección |
 |---|---|
-| KoyAttestations | `0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206` |
-| KoyMembers | `0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0` |
+| KoyAttestations | [`0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206`](https://base-sepolia.blockscout.com/address/0x9Cc3c1BAAC1D993FF5F2115A69a5E2491E68f206?tab=read_contract) |
+| KoyMembers | [`0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0`](https://base-sepolia.blockscout.com/address/0x6C630a0743eE0Eb98c8185710e67C70C0b5842d0?tab=read_contract) |
 | Semaphore v4 (de terceros) | `0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245` |
 
 Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).

@@ -103,8 +103,7 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await s.getByLabel("Zona").fill("Narvarte");
   await s.getByLabel("Precio por ver tu contacto").fill("10");
   await s.getByRole("button", { name: "Publicar" }).click();
-  await activate(s);
-  await s.getByRole("button", { name: "Publicar" }).click();
+  await activate(s); // publishes by itself once active
   await expect(s.getByText("Es tu publicación")).toBeVisible();
 
   await b.goto("/mercado");
@@ -112,10 +111,10 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await b.getByRole("link", { name: /Mecánico de bicicletas/ }).click();
   await b.getByRole("button", { name: /Ver contacto por/ }).click();
   await b.getByRole("button", { name: /Pagar .* con CoDi/ }).click();
-  await activate(b);
-  await b.getByRole("button", { name: /Pagar .* con CoDi/ }).click();
+  await activate(b); // goes on to the contact's QR by itself
   await b.getByRole("button", { name: "Simular pago" }).click();
-  await expect(b.getByText("Pago confirmado. Esperando al vendedor")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByText("Pago CoDi confirmado")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByText("Esperando al vendedor", { exact: true })).toBeVisible();
 
   await s.goto("/actividad");
   await s.getByRole("button", { name: "Compartir mi contacto" }).click();
@@ -127,7 +126,12 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   expect((await sent).postData()).not.toContain("1234");
   await expect(s.getByText("Contacto compartido")).toBeVisible();
 
+  // The contact opens in the same window, and later from the listing without paying again.
+  await expect(b.getByText("55 1234 5678")).toBeVisible({ timeout: 15_000 });
   await b.reload();
+  await b.getByRole("button", { name: "Ver el contacto que ya pediste" }).click();
+  await expect(b.getByText("55 1234 5678")).toBeVisible();
+  await b.getByRole("link", { name: "Ver mis contactos en Avisos" }).click();
   await b.getByRole("button", { name: "Ver contacto" }).click();
   await expect(b.getByText("55 1234 5678")).toBeVisible();
   await b.getByRole("button", { name: "Calificar" }).click();

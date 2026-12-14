@@ -1,12 +1,10 @@
 # koy.
 
-**El mercado del barrio donde el spam no entra.** Ver el contacto de alguien cuesta desde un centavo, se paga con **CoDi** directo a su banco y el número viaja cifrado: ni koy. lo puede leer. Incluye un punto de venta que funciona sin internet. Código abierto, sin custodia de dinero.
+**El mercado del barrio donde el spam no entra.** Ver el contacto de alguien cuesta desde un centavo, se paga con **CoDi** directo a su banco y el número viaja cifrado: ni koy. lo puede leer. La reputación queda en blockchain con firmas poscuánticas: cualquiera la comprueba y nadie la borra. Incluye un punto de venta que funciona sin internet. Código abierto, sin custodia de dinero.
 
 > Versión 0.1.0, de prueba. Lo que está probado y lo que no está en [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md).
 >
 > **Pruébalo en https://app.koypagos.xyz.** Los cobros son reales, de $0.01 como máximo, van a la cuenta de pruebas que publica Pey y no se devuelven. Pasos en [docs/ENTREGA.md](docs/ENTREGA.md#cómo-probarlo).
-
-**English:** a neighbourhood market that prices spam out. Seeing someone's contact costs from one centavo, paid through CoDi (Mexico's central-bank instant payments) straight into the seller's own bank account, and the contact travels end-to-end encrypted. Reputation comes from paid contacts. Ships with a free point of sale that works offline.
 
 ## La puerta de un centavo
 
@@ -24,7 +22,7 @@ Para una persona, un centavo no es nada. Quien manda miles de mensajes tendría 
 |---|---|---|
 | Busca cosas y servicios cerca | Anuncia gratis y pone precio a su contacto | API REST con OpenAPI y SDK de TypeScript |
 | Paga por ver un contacto, cifrado solo para quien pagó | Cobro CoDi confirmado por el banco, no por captura de pantalla | Llaves con permisos, idempotencia y ejemplos |
-| Reputación basada en hechos y lugares públicos para verse | Inventario, escáner, efectivo y corte de caja, todo sin internet | Servidor propio con Docker o Podman |
+| Reputación basada en hechos, comprobable en blockchain, y lugares públicos para verse | Inventario, escáner, efectivo y corte de caja, todo sin internet | Servidor propio con Docker o Podman |
 
 Botones grandes, alto contraste y lector de pantalla para todas las edades.
 
@@ -60,7 +58,7 @@ En modo DEMO los pagos son simulados y la app lo avisa en todas las pantallas. L
 
 Decisiones y razones: [docs/DECISIONS.md](docs/DECISIONS.md). Amenazas: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
-## Onchain
+## Reputación en blockchain, con firmas poscuánticas
 
 Solo lo que gana con ser público: hechos de reputación que nadie puede borrar, y respaldos anónimos que ni KOY puede atribuir. Los contratos solo aceptan firmas y pruebas basadas en funciones hash, diseñadas para resistir a una computadora cuántica. La red Base todavía usa ECDSA. Qué cubre y qué no: [docs/POSTQUANTUM.md](docs/POSTQUANTUM.md). El dinero, los anuncios y los datos personales se quedan fuera.
 

@@ -1,6 +1,6 @@
 # Contratos
 
-Solidity 0.8.28, OpenZeppelin 5.7, Foundry. Red: Base Sepolia. Sin auditoría externa, sin fondos: ningún contrato recibe ni guarda ETH o tokens.
+Solidity 0.8.28, OpenZeppelin 5.7, Foundry. Red: Base Sepolia. Sin auditoría externa, sin fondos: ningún contrato recibe ni guarda dinero.
 
 ## Transiciones
 

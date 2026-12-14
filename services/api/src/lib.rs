@@ -43,12 +43,12 @@ pub fn text(s: &str, min: usize, max: usize, field: &str) -> ApiResult<String> {
 }
 
 #[derive(OpenApi)]
-#[openapi(info(title = "KOY API", version = "0.1.0", description = "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.", license(name = "Apache-2.0")), servers((url = "/v1")), modifiers(&Bearer))]
+#[openapi(info(title = "KOY API", version = "0.1.0", description = "CoDi charges, a local market and reputation anyone can check on a public blockchain, signed with post-quantum signatures (SLH-DSA). Amounts in MXN centavos, dates in Unix seconds (UTC). `mode: demo` never moves money.", license(name = "Apache-2.0")), servers((url = "/v1")), modifiers(&Bearer))]
 struct Doc;
 struct Bearer;
 impl Modify for Bearer {
     fn modify(&self, o: &mut utoipa::openapi::OpenApi) {
-        o.components.get_or_insert_with(Default::default).add_security_scheme("bearer", SecurityScheme::Http(HttpBuilder::new().scheme(HttpAuthScheme::Bearer).description(Some("Token de sesión (koyss_) o llave de desarrollador (koysk_)")).build()));
+        o.components.get_or_insert_with(Default::default).add_security_scheme("bearer", SecurityScheme::Http(HttpBuilder::new().scheme(HttpAuthScheme::Bearer).description(Some("Session token (koyss_) or developer key (koysk_)")).build()));
     }
 }
 

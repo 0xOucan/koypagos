@@ -9,6 +9,8 @@
 - Guarda la clave de respaldo de la tablet **antes** de grabar: Más, Ajustes, "Guardar mi clave". Nunca la muestres en pantalla mientras grabas.
 - Pide permiso para grabar. Si la persona no quiere salir, graba solo manos y pantalla.
 
+Di "blockchain" y "firmas poscuánticas". No digas "criptomonedas": koy. cobra en pesos con CoDi. Tampoco "todo es poscuántico": lo son las firmas de la reputación y el cifrado del contacto (junto con uno clásico).
+
 Aclara a la persona que el centavo va a la cuenta de pruebas de Pey, no a su tienda. Lo que compres, págalo aparte en efectivo.
 
 ## Toma 1: la tiendita (una sola toma, sin cortes)
@@ -29,7 +31,7 @@ Se graban dos pantallas a la vez: la tablet (koy.) y el teléfono (Spin). Empiez
 1. En la tablet: Mercado, "Tamales por encargo", "Ver contacto por $0.01".
 2. Pagas el QR con Spin.
 3. Se abre el aviso con el contacto (es ficticio y lo dice).
-4. En una computadora, abre el mismo anuncio en app.koypagos.xyz y toca "Comprobar en blockchain" y luego "Ver el último registro". La tablet todavía no tiene esos botones.
+4. En la tablet, en la reputación del vendedor, toca "Comprobar en blockchain" y luego "Ver el último registro". Necesitas el APK nuevo, instalado encima del anterior, sin desinstalar.
 
 ## Toma 3: apoyos
 
@@ -52,5 +54,5 @@ Se graban dos pantallas a la vez: la tablet (koy.) y el teléfono (Spin). Empiez
 | 0:20 a 1:10 | Toma 1 | Texto: "Cobro CoDi real de $0.01, cuenta de pruebas de Pey" |
 | 1:10 a 1:25 | Pantalla de la tablet y comprobante tapado | "La API de Pey crea el QR y confirma el pago" |
 | 1:25 a 2:10 | Toma 2 | "El número viaja cifrado. koy. no puede leerlo" |
-| 2:10 a 2:30 | Registro en blockchain | "Si cobra y no contesta, queda en su reputación" |
+| 2:10 a 2:30 | "Comprobar en blockchain" y el contrato verificado | "Si cobra y no contesta, queda en su reputación. Nadie la puede borrar: está en blockchain, con firmas hechas para resistir incluso a computadoras cuánticas" |
 | 2:30 a 2:45 | Logo y dirección | "koypagos.xyz. Pruébalo sin instalar nada" |

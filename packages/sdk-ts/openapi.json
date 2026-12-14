@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KOY API",
-    "description": "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.",
+    "description": "CoDi charges, a local market and reputation anyone can check on a public blockchain, signed with post-quantum signatures (SLH-DSA). Amounts in MXN centavos, dates in Unix seconds (UTC). `mode: demo` never moves money.",
     "license": {
       "name": "Apache-2.0"
     },
@@ -3012,7 +3012,7 @@
       "bearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Token de sesión (koyss_) o llave de desarrollador (koysk_)"
+        "description": "Session token (koyss_) or developer key (koysk_)"
       }
     }
   }

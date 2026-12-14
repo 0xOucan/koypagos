@@ -139,7 +139,7 @@ export function ChainCheck({ id, tx }: { id: string; tx?: string | null }) {
       {counts ? <>
         <h3 className="text-lg">Según la blockchain</h3>
         <ul>{Object.entries({ ...facts, REVIEW_RECEIVED: ["opinión recibida", "opiniones recibidas"] }).map(([k, t]) => <li key={k}>{counts[k]} {t[counts[k] === 1 ? 0 : 1]}</li>)}</ul>
-        <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Nadie puede editar ni borrar un registro. Si koy. anula uno por error, la anulación también queda a la vista.</p>
+        <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Cada registro lleva una firma poscuántica, diseñada para resistir incluso a computadoras cuánticas. Nadie lo puede editar ni borrar. Si koy. anula uno por error, la anulación también queda a la vista.</p>
         <More label="Comprobarlo por mi cuenta">
           <p>1. Esta es la cuenta:</p><code className={code}>{id}</code>
           <p>2. Este es su código en el contrato. Sale de la cuenta con una fórmula pública (keccak256 de “koy:subject:” y la cuenta), así que nadie puede ponerse el registro de otra persona:</p><code className={code}>{subjectOf(id)}</code>

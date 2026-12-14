@@ -6,7 +6,7 @@ koy. — El mercado del barrio donde el spam no entra
 
 ## Resumen
 
-koy. es un mercado de barrio de código abierto donde ver el contacto de un vendedor cuesta desde un centavo. Para un vecino no es nada; para quien manda spam a miles, deja de ser negocio. Se paga con CoDi, de banco a banco, con la API de Pey. El teléfono viaja cifrado de extremo a extremo, la reputación se puede verificar en blockchain y las pruebas de conocimiento cero permiten recomendar un lugar sin revelar quién lo hizo. Incluye un punto de venta con letra grande que vende sin internet. koy. nunca custodia el dinero.
+koy. es un mercado de barrio de código abierto donde ver el contacto de un vendedor cuesta desde un centavo. Para un vecino no es nada; para quien manda spam a miles, deja de ser negocio. Se paga con CoDi, de banco a banco, con la API de Pey. El teléfono viaja cifrado de extremo a extremo, la reputación se comprueba en blockchain, con firmas poscuánticas, y las pruebas de conocimiento cero permiten recomendar un lugar sin revelar quién lo hizo. Incluye un punto de venta con letra grande que vende sin internet. koy. nunca custodia el dinero.
 
 ## Descripción
 
@@ -18,7 +18,7 @@ koy. es un mercado de barrio de código abierto donde ver el contacto de un vend
 
 **También incluye.** Un punto de venta con letra grande, pensado para personas mayores: cobra en efectivo sin internet, calcula el cambio y hace el corte de caja.
 
-**Privacidad y confianza, con blockchain.**
+**Una reputación que nadie puede borrar, con blockchain y firmas poscuánticas.**
 - Cifrado de extremo a extremo (XChaCha20-Poly1305) con intercambio de llaves híbrido, clásico y poscuántico: X25519 y ML-KEM-768. Las firmas de las cuentas no son poscuánticas.
 - Reputación: los hechos de cada vendedor se registran en Base Sepolia, una red de pruebas, y nadie puede borrarlos después. Cada hecho lleva una firma poscuántica (SLH-DSA, estándar FIPS 205) que el contrato comprueba. La app calcula el código del vendedor y lee el contrato sin pasar por el servidor de koy.
 - Pruebas de conocimiento cero (STARK, solo funciones hash) para recomendar lugares de encuentro sin revelar quién. La red Base no es poscuántica y nada de esto tiene auditoría.

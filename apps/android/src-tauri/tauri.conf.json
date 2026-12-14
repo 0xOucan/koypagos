@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "KOY",
+  "version": "0.1.0",
+  "identifier": "mx.koy.app",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "beforeBuildCommand": "pnpm --filter @koy/web build"
+  },
+  "app": {
+    "windows": [{ "title": "KOY", "width": 420, "height": 860 }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png"],
+    "android": { "minSdkVersion": 26 }
+  }
+}

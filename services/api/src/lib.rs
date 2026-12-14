@@ -1,0 +1,132 @@
+pub mod attest;
+pub mod auth;
+pub mod config;
+pub mod error;
+pub mod market;
+pub mod meet;
+pub mod merchants;
+pub mod payments;
+pub mod provider;
+pub mod reputation;
+pub mod reveal;
+pub mod util;
+
+use axum::{extract::{ConnectInfo, DefaultBodyLimit, Request, State}, http::{HeaderName, Method, StatusCode}, middleware::{self, Next}, response::Response, routing::get, Json, Router};
+use config::Config;
+use error::{ApiError, ApiResult};
+use serde::Serialize;
+use sqlx::PgPool;
+use std::{collections::HashMap, net::SocketAddr, sync::{Arc, Mutex}, time::Duration};
+use tower_http::cors::{Any, CorsLayer};
+use utoipa::{openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme}, Modify, OpenApi, ToSchema};
+use utoipa_axum::{router::OpenApiRouter, routes};
+
+#[derive(Clone)]
+pub struct App {
+    pub db: PgPool,
+    pub cfg: Arc<Config>,
+    pub limits: Arc<Mutex<HashMap<String, (i64, u32)>>>,
+}
+impl App {
+    pub fn new(db: PgPool, cfg: Arc<Config>) -> Self { Self { db, cfg, limits: Arc::default() } }
+}
+
+/// Trims and bounds user text, counting characters rather than bytes.
+pub fn text(s: &str, min: usize, max: usize, field: &str) -> ApiResult<String> {
+    let s = s.trim();
+    let n = s.chars().count();
+    if n < min || n > max || s.chars().any(|c| c.is_control() && c != '\n') {
+        return Err(ApiError::bad(format!("Revisa el campo {field} ({min} a {max} caracteres)")));
+    }
+    Ok(s.to_owned())
+}
+
+#[derive(OpenApi)]
+#[openapi(info(title = "KOY API", version = "0.1.0", description = "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.", license(name = "MIT OR Apache-2.0")), servers((url = "/v1")), modifiers(&Bearer))]
+struct Doc;
+struct Bearer;
+impl Modify for Bearer {
+    fn modify(&self, o: &mut utoipa::openapi::OpenApi) {
+        o.components.get_or_insert_with(Default::default).add_security_scheme("bearer", SecurityScheme::Http(HttpBuilder::new().scheme(HttpAuthScheme::Bearer).description(Some("Token de sesión (koyss_) o llave de desarrollador (koysk_)")).build()));
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicConfig { /// "live" or "demo"
+    #[schema(value_type = String)] pub payment_mode: &'static str, pub enrollment_centavos: i64, /// Always false in v0.1: no CURP provider is contracted
+    pub identity_verification: bool, pub attestations_onchain: bool, #[schema(value_type = Vec<String>)] pub categories: [&'static str; 10] }
+#[utoipa::path(get, path = "/config", tag = "system", responses((status = 200, body = PublicConfig)))]
+async fn public_config(State(app): State<App>) -> Json<PublicConfig> {
+    Json(PublicConfig { payment_mode: app.cfg.provider.mode(), enrollment_centavos: app.cfg.enrollment_centavos, identity_verification: false, attestations_onchain: app.cfg.attester.is_some() && app.cfg.relayer.is_some(), categories: market::CATEGORIES })
+}
+async fn readyz(State(app): State<App>) -> ApiResult<&'static str> { sqlx::query("SELECT 1").execute(&app.db).await?; Ok("ok") }
+
+/// Fixed one-minute window per client. Writes and reads have separate budgets.
+async fn rate_limit(State(app): State<App>, req: Request, next: Next) -> Result<Response, ApiError> {
+    let peer = req.extensions().get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip().to_string()).unwrap_or_default();
+    // Caddy appends the address it saw, so only the last hop is trustworthy.
+    let ip = if app.cfg.trust_proxy { req.headers().get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.rsplit(',').next()).map(|s| s.trim().to_owned()).unwrap_or(peer) } else { peer };
+    let path = req.uri().path();
+    if !path.ends_with("/webhooks/pey") {
+        let (class, max) = if path.contains("/auth/") { ("auth", 30) } else if req.method() == Method::GET { ("read", 600) } else { ("write", 90) };
+        let window = util::now() / 60;
+        let mut map = app.limits.lock().unwrap_or_else(|e| e.into_inner());
+        if map.len() > 50_000 { map.retain(|_, v| v.0 == window); }
+        let e = map.entry(format!("{class}:{ip}")).or_insert((window, 0));
+        if e.0 != window { *e = (window, 0); }
+        e.1 += 1;
+        if e.1 > max { return Err(ApiError::new(StatusCode::TOO_MANY_REQUESTS, "rate_limited", "Demasiadas solicitudes. Espera un minuto")); }
+    }
+    Ok(next.run(req).await)
+}
+
+pub fn router(app: App) -> (Router, utoipa::openapi::OpenApi) {
+    let v1 = OpenApiRouter::new()
+        .routes(routes!(public_config))
+        .routes(routes!(auth::challenge)).routes(routes!(auth::verify)).routes(routes!(auth::logout))
+        .routes(routes!(auth::status)).routes(routes!(payments::enroll))
+        .routes(routes!(merchants::create)).routes(routes!(merchants::me))
+        .routes(routes!(payments::create, payments::list)).routes(routes!(payments::get)).routes(routes!(payments::events))
+        .routes(routes!(payments::checkout)).routes(routes!(payments::demo_pay)).routes(routes!(payments::webhook))
+        .routes(routes!(market::browse, market::create)).routes(routes!(market::get, market::patch))
+        .routes(routes!(market::report)).routes(routes!(market::make_offer)).routes(routes!(market::offers)).routes(routes!(market::act_offer))
+        .routes(routes!(reveal::create, reveal::list)).routes(routes!(reveal::get)).routes(routes!(reveal::authorize)).routes(routes!(reveal::act))
+        .routes(routes!(reputation::get)).routes(routes!(reputation::review))
+        .routes(routes!(meet::points)).routes(routes!(meet::suggest))
+        .routes(routes!(auth::create_key)).routes(routes!(auth::revoke_key)).routes(routes!(auth::usage))
+        .layer(DefaultBodyLimit::max(64 * 1024));
+    let photos = OpenApiRouter::new().routes(routes!(market::put_photo, market::photo)).layer(DefaultBodyLimit::max(8 * 1024 * 1024));
+    let (router, mut api) = OpenApiRouter::with_openapi(Doc::openapi()).merge(v1).merge(photos).split_for_parts();
+    api.servers.get_or_insert_default();
+    let spec = api.clone();
+    // No cookies are used, so an open CORS policy grants nothing by itself.
+    let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any).expose_headers([HeaderName::from_static("x-request-id")]);
+    let r = Router::new()
+        .nest("/v1", router)
+        .route("/openapi.json", get(move || async move { Json(spec) }))
+        .layer(middleware::from_fn_with_state(app.clone(), rate_limit))
+        .route("/healthz", get(|| async { "ok" }))
+        .route("/readyz", get(readyz))
+        .fallback(|| async { ApiError::not_found() })
+        .layer(middleware::from_fn(error::request_id))
+        .layer(cors)
+        .with_state(app);
+    (r, api)
+}
+
+/// Single background loop. Every step is idempotent, so a crash only delays work.
+pub async fn worker(app: App) {
+    let http = reqwest::Client::builder().timeout(Duration::from_secs(20)).build().expect("http client");
+    let mut tick = tokio::time::interval(Duration::from_secs(3));
+    loop {
+        tick.tick().await;
+        if let Err(e) = payments::reconcile_due(&app).await { tracing::error!(?e, "reconcile_due"); }
+        if let Err(e) = merchants::refresh_pending(&app).await { tracing::error!(?e, "refresh_pending"); }
+        if let Err(e) = reveal::mark_missed(&app).await { tracing::error!(?e, "mark_missed"); }
+        if let Err(e) = attest::relay(&app.db, &app.cfg, &http).await { tracing::error!(?e, "relay"); }
+        for q in ["DELETE FROM challenges WHERE expires_at<$1", "DELETE FROM sessions WHERE expires_at<$1"] {
+            if let Err(e) = sqlx::query(q).bind(util::now()).execute(&app.db).await { tracing::error!(%e, "cleanup"); }
+        }
+    }
+}

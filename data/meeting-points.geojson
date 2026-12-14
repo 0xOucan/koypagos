@@ -1,0 +1,207 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+ "city": "Ciudad de México",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.14384,
+     19.43642
+    ]
+   },
+   "properties": {
+    "id": "alameda-central",
+    "name": "Alameda Central",
+    "category": "park",
+    "area": "Centro, Cuauhtémoc",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/992941263",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.16981,
+     19.41186
+    ]
+   },
+   "properties": {
+    "id": "parque-mexico",
+    "name": "Parque México",
+    "category": "park",
+    "area": "Hipódromo, Cuauhtémoc",
+    "wheelchair": null,
+    "hours": "Su 18:30-22:00",
+    "source": "OpenStreetMap node/11523712093",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.17141,
+     19.41494
+    ]
+   },
+   "properties": {
+    "id": "parque-espana",
+    "name": "Parque España",
+    "category": "park",
+    "area": "Condesa, Cuauhtémoc",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/1420616936",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.17933,
+     19.37819
+    ]
+   },
+   "properties": {
+    "id": "parque-hundido",
+    "name": "Parque Hundido",
+    "category": "park",
+    "area": "Extremadura Insurgentes, Benito Juárez",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/30179062",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.1543,
+     19.40281
+    ]
+   },
+   "properties": {
+    "id": "parque-delta",
+    "name": "Parque Delta",
+    "category": "shopping_center",
+    "area": "Piedad Narvarte, Benito Juárez",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/530474929",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.16299,
+     19.34942
+    ]
+   },
+   "properties": {
+    "id": "jardin-hidalgo",
+    "name": "Jardín Hidalgo",
+    "category": "park",
+    "area": "Coyoacán Centro",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/595946739",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.19708,
+     19.42953
+    ]
+   },
+   "properties": {
+    "id": "parque-lincoln",
+    "name": "Parque Lincoln",
+    "category": "park",
+    "area": "Polanco, Miguel Hidalgo",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/25020270",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.15198,
+     19.44804
+    ]
+   },
+   "properties": {
+    "id": "forum-buenavista",
+    "name": "Fórum Buenavista",
+    "category": "shopping_center",
+    "area": "Buenavista, Cuauhtémoc",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap node/4829767292",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.16212,
+     19.42883
+    ]
+   },
+   "properties": {
+    "id": "reforma-222",
+    "name": "Reforma 222",
+    "category": "shopping_center",
+    "area": "Juárez, Cuauhtémoc",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap way/1253359525",
+    "reviewStatus": "pending_human_review"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.16609,
+     19.36713
+    ]
+   },
+   "properties": {
+    "id": "plaza-universidad",
+    "name": "Plaza Universidad",
+    "category": "shopping_center",
+    "area": "Santa Cruz Atoyac, Benito Juárez",
+    "wheelchair": null,
+    "hours": null,
+    "source": "OpenStreetMap relation/15979070",
+    "reviewStatus": "pending_human_review"
+   }
+  }
+ ]
+}

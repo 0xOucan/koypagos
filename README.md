@@ -3,6 +3,8 @@
 **El mercado del barrio donde el spam no entra.** Ver el contacto de alguien cuesta desde un centavo, se paga con **CoDi** directo a su banco y el número viaja cifrado: ni koy. lo puede leer. Incluye un punto de venta que funciona sin internet. Código abierto, sin custodia de dinero.
 
 > Versión 0.1.0, de prueba. Lo que está probado y lo que no está en [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md).
+>
+> **Pruébalo en https://app.koypagos.xyz.** Los cobros son reales, de $0.01 como máximo, van a la cuenta de pruebas que publica Pey y no se devuelven. Pasos en [docs/ENTREGA.md](docs/ENTREGA.md#cómo-probarlo).
 
 **English:** a neighbourhood market that prices spam out. Seeing someone's contact costs from one centavo, paid through CoDi (Mexico's central-bank instant payments) straight into the seller's own bank account, and the contact travels end-to-end encrypted. Reputation comes from paid contacts. Ships with a free point of sale that works offline.
 

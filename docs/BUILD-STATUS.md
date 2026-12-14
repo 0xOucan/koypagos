@@ -1,12 +1,12 @@
 # Estado de la versión 0.1.0
 
-Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no de una lectura del código.
+Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no de una lectura del código.
 
 ## Resultados
 
 | Comprobación | Resultado |
 |---|---|
-| `cargo test --workspace` | 42 pasan: dinero 7, punto de venta 10, API 7 unitarias y 15 de integración con Postgres, relayer 3 |
+| `cargo test --workspace` | 43 pasan: dinero 7, punto de venta 10, API 7 unitarias y 16 de integración con Postgres, relayer 3 |
 | `pnpm -r test` | 21 pasan: cifrado 7, SDK 6, web 8 |
 | Contratos | 9 unitarias y fuzz (1000 casos cada una), 5 de fork con una prueba ZK real |
 | Slither | 0 hallazgos en los contratos propios. No es una auditoría |
@@ -20,7 +20,8 @@ Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 - Punto de venta sin internet en navegador y Android (emulador): productos, cobro en efectivo, cambio, existencias.
 - Clave de la cuenta en Android Keystore; sobrevive a reinicios.
-- Cobro CoDi **en modo demo**, con recuperación si se cierra la app.
+- **Cobro CoDi real desde la tablet Android:** el 14 de diciembre de 2026 la app generó un QR de $0.01 con el servidor público y la API de Pey. Se pagó con CoDi, el servidor lo confirmó 8 segundos después y la tablet mostró "Pago CoDi confirmado". La confirmación llegó al consultar a Pey, no por webhook.
+- Recuperación del cobro si se cierra la app (probada en modo demo).
 - Mercado, ofertas, contacto cifrado, reputación.
 - Reputación y respaldos anónimos escritos en Base Sepolia.
 
@@ -28,9 +29,10 @@ Actualizado el 13 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 ## Parcial
 
-- **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. La app de Santander leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real**, que necesita un servidor público, y un cobro real desde la app de Android.
+- **CoDi real:** el 13 de diciembre de 2026 se cobró **$0.01 de verdad** con la API de Pey, desde una API local: cuenta registrada y activa, QR generado, pagado con Spin by OXXO y marcado como pagado por KOY al consultar a Pey. La app de Santander leyó el mismo QR pero rechazó el pago; no sabemos la causa. **Falta probar el webhook real.** Mientras, el servidor consulta a Pey cada 10 segundos durante los primeros minutos.
 - **Accesibilidad:** pasa la revisión automática. Falta probar con TalkBack y con personas mayores.
-- **Servidores:** en línea **en modo demo** desde el 13 de diciembre de 2026, con HTTPS, cortafuegos y WireGuard entre los dos. Falta probar `backup.sh` y una restauración.
+- **Contacto pagado con dinero real:** el anuncio de prueba está publicado y su vendedor automático está en línea, pero nadie ha completado aún ese flujo con un pago real. En modo demo pasa completo.
+- **Servidores:** en línea desde el 13 de diciembre de 2026 y con **cobros reales de $0.01 como máximo** desde el 14. Solo cobran las cuentas de koy., hacia la cuenta de pruebas que publica Pey. Con HTTPS, cortafuegos y WireGuard entre los dos. Falta probar `backup.sh` y una restauración.
 - **Reportes del mercado:** se guardan, pero no hay panel para atenderlos.
 
 ## Sin probar
@@ -44,5 +46,5 @@ CURP, prueba ZK de pago, reembolsos verificados, SDK de Rust, webhooks salientes
 ## Artefactos
 
 - APK: `release/koy-0.1.0.apk`, arm64, 12.6 MB, sin permisos de ubicación ni contactos.
-  SHA-256 `b4a4b8f0a6028da3749b9520491cdc736aff5506e371750a0f551254ba0b41b5`
+  SHA-256 `8f6713e06f32d66980309ca776e748c41d0c48acf19d1174d2b9e3e41e948aa6`
 - Contratos: [contracts/deployments/84532.json](../contracts/deployments/84532.json)

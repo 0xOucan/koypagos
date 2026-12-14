@@ -1,0 +1,17 @@
+# Optional, only for a public trial: a seller that answers with a made-up contact.
+# pnpm --filter @koy/demo-seller build; copy dist/seller.mjs and photo.png to ~/koy/demo-seller/
+# and KOY_API, KOY_SELLER to ~/koy/infra/demo-seller.env (chmod 600).
+name: koy-demo-seller
+services:
+  seller:
+    image: docker.io/library/node:24-alpine
+    command: ["node", "/app/seller.mjs"]
+    restart: unless-stopped
+    env_file: infra/demo-seller.env
+    environment: { KOY_PHOTO: /app/photo.png }
+    volumes: ["./demo-seller:/app:ro"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m

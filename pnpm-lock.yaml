@@ -36,6 +36,19 @@ importers:
         specifier: ^2.13.1
         version: 2.13.1
 
+  apps/demo-seller:
+    dependencies:
+      '@koy/crypto':
+        specifier: workspace:*
+        version: link:../../packages/crypto
+      '@koy/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk-ts
+    devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+
   apps/web:
     dependencies:
       '@fontsource-variable/inter':

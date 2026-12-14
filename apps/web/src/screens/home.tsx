@@ -2,11 +2,12 @@ import { Boxes, CalendarCheck, HandCoins, MapPin, MessageCircle, Receipt, Settin
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Checkout, KeyUsage, Merchant } from "@koy/sdk";
-import { account, api, hasAccount, master, restore, serverConfig, serverUrl, setServer, withAccount } from "../lib/account";
+import { account, api, hasAccount, serverConfig, serverUrl, setServer, withAccount } from "../lib/account";
 import { date, money, startOfDay } from "../lib/format";
 import { native, pos } from "../lib/pos";
 import { useSettings } from "../lib/settings";
 import { Button, Check, Choice, Field, More, Note, Screen, Sheet, useAction, useLoad } from "../ui";
+import { BackupSheet, RestoreSheet, useBackedUp } from "./backup";
 import { ChargeView } from "./pay";
 
 function Big({ to, icon: Icon, title, hint, main }: { to: string; icon: LucideIcon; title: string; hint: string; main?: boolean }) {
@@ -83,6 +84,7 @@ function Receiving() {
   const { data: config } = useLoad(serverConfig);
   const [f, setF] = useState({ name: "", clabe: "", isBusiness: false, acceptsTerms: false });
   const a = useAction();
+  const saved = useBackedUp(a.run);
   const state = data && bank[data.recipientStatus];
   return (
     <section className="grid gap-4 rounded-3xl bg-card p-5">
@@ -90,7 +92,8 @@ function Receiving() {
       {error && <Note tone="error">No hay conexión con el servidor de KOY.</Note>}
       {state && <Note tone={state[0]} title={state[1]}>{data.name}{data.clabeLast4 && `, cuenta terminada en ${data.clabeLast4}`}. {state[2]}{data.mode === "demo" && " Modo DEMO: no mueve dinero."}</Note>}
       {!data && config?.trialLimitCentavos != null && <p>Estamos en prueba: por ahora solo cobran con CoDi las cuentas de koy. Puedes vender en efectivo.</p>}
-      {data !== undefined && config && config.trialLimitCentavos == null && (!data || data.recipientStatus === "ERROR") && <><p>Registra tu cuenta bancaria para recibir pagos con QR. KOY no cobra comisión ni toca tu dinero.</p><Button onClick={() => setOpen(true)}>Registrar mi cuenta</Button></>}
+      {data !== undefined && config && config.trialLimitCentavos == null && (!data || data.recipientStatus === "ERROR") && <><p>Registra tu cuenta bancaria para recibir pagos con QR. KOY no cobra comisión ni toca tu dinero.</p><Button onClick={() => saved.run(async () => setOpen(true))}>Registrar mi cuenta</Button></>}
+      {saved.backup}
       {open && (
         <Sheet title="Registrar mi cuenta" onClose={() => setOpen(false)}>
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void a.run(async () => { await withAccount((c) => c.merchants.create({ ...f, clabe: f.clabe.replace(/\s/g, "") || null })); setOpen(false); await reload(); }); }}>
@@ -108,22 +111,18 @@ function Receiving() {
 }
 function Backup() {
   const { data: id, reload } = useLoad(async () => ((await hasAccount()) ? (await account()).id : null));
-  const [mode, setMode] = useState<"show" | "restore">();
-  const [key, setKey] = useState("");
-  const [text, setText] = useState("");
-  const { error, busy, run } = useAction();
+  const [mode, setMode] = useState<"save" | "restore">();
   return (
     <section className="grid gap-4 rounded-3xl bg-card p-5">
       <h2 className="text-xl">Mi cuenta</h2>
       <p className="text-base break-all text-soft">{id ?? "Se crea sola la primera vez que uses CoDi o el mercado."}</p>
       <p>Tu clave de respaldo es la única forma de recuperar tu cuenta y reputación. KOY no la tiene.{!native && " Si borras los datos del navegador, la pierdes."}</p>
       <div className="flex flex-wrap gap-3">
-        <Button kind="secondary" onClick={() => run(async () => { setKey(await master()); await reload(); setMode("show"); })}>Ver clave de respaldo</Button>
+        <Button kind="secondary" onClick={() => setMode("save")}>Guardar mi clave</Button>
         <Button kind="plain" onClick={() => setMode("restore")}>Recuperar otra cuenta</Button>
       </div>
-      {error && !mode && <Note tone="error">{error}</Note>}
-      {mode === "show" && <Sheet title="Clave de respaldo" onClose={() => { setMode(undefined); setKey(""); }}><Note tone="warn">Cópiala en papel. Quien la tenga controla tu cuenta de KOY.</Note><p className="rounded-2xl border-2 border-line p-4 font-mono text-lg break-all select-all">{key.match(/.{1,4}/g)?.join(" ")}</p></Sheet>}
-      {mode === "restore" && <Sheet title="Recuperar cuenta" onClose={() => setMode(undefined)}><form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void run(async () => { await restore(text.replace(/\s/g, "")); location.reload(); }); }}>{id && <Note tone="warn" title="Vas a reemplazar la cuenta de este dispositivo">Guarda antes su clave de respaldo.</Note>}<Field label="Clave de respaldo" required autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />{error && <Note tone="error">{error}</Note>}<Button type="submit" busy={busy}>Recuperar</Button></form></Sheet>}
+      {mode === "save" && <BackupSheet onClose={() => { setMode(undefined); void reload(); }} onDone={() => { setMode(undefined); void reload(); }} />}
+      {mode === "restore" && <RestoreSheet onClose={() => setMode(undefined)} />}
     </section>
   );
 }

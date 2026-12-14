@@ -34,6 +34,8 @@ export async function master(): Promise<string> {
   secret = await pos.readSecret();
   if (!secret) {
     const fresh = newMasterSecret();
+    // Asks the browser not to clear this site's data on its own.
+    void navigator.storage?.persist?.();
     await pos.writeSecret(fresh);
     secret = fresh;
   }

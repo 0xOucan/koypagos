@@ -114,10 +114,14 @@ fn paid(qr: &str, tx: &str, amount: Value, account: Value) -> Value {
 async fn live_charge_is_paid_once_by_a_valid_webhook() {
     let t = start(true).await;
     let u = t.live_merchant().await;
-    Mock::given(method("POST")).and(path("/codi/qr")).and(body_partial_json(json!({ "amount": 150.01, "expiration": 900, "bankAccountId": "acct1" })))
+    Mock::given(method("POST")).and(path("/codi/qr")).and(body_partial_json(json!({ "amount": 150.01, "bankAccountId": "acct1" })))
         .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "id": "qr1", "qrString": "QR" }))).expect(1).mount(&t.pey).await;
     let p = t.charge(&u, 15001).await;
     assert_eq!((p["status"].as_str(), p["mode"].as_str(), p["qrString"].as_str()), (Some("PENDING"), Some("live"), Some("QR")));
+    // The time left, not a constant: the clock may tick between storing the charge and sending it.
+    let sent = t.pey.received_requests().await.unwrap().into_iter().find(|r| r.url.path() == "/codi/qr").unwrap();
+    let left = sent.body_json::<Value>().unwrap()["expiration"].as_i64().unwrap();
+    assert!((880..=900).contains(&left), "{left}");
     let w = paid("qr1", "tx1", json!(150.01), json!("acct1"));
     assert_eq!(t.webhook(&w, WH, util::now()).await, 204);
     assert_eq!(t.webhook(&w, WH, util::now()).await, 204); // redelivery

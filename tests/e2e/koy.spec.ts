@@ -16,10 +16,23 @@ async function addProduct(page: Page, name: string, price: string, stock: string
   await d.getByRole("button", { name: "Guardar" }).click();
   await expect(d).toBeHidden();
 }
+/** The guided backup that comes before any action with the account. Returns the saved file. */
+async function saveKey(page: Page) {
+  const d = page.getByRole("dialog", { name: "Primero, guarda tu clave" });
+  await expect(d.getByRole("button", { name: "Continuar" })).toBeDisabled();
+  const file = page.waitForEvent("download");
+  await d.getByRole("button", { name: "Descargar clave" }).click();
+  const path = await (await file).path();
+  await d.getByLabel("Ya guardé mi clave").check();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await expect(d).toBeHidden();
+  return path;
+}
 async function register(page: Page) {
   await page.goto("/perfil");
   await page.getByRole("button", { name: "Registrar mi cuenta" }).click();
-  const d = page.getByRole("dialog");
+  await saveKey(page);
+  const d = page.getByRole("dialog", { name: "Registrar mi cuenta" });
   await d.getByLabel("Nombre del titular").fill("Tienda Lupita");
   await d.getByLabel("CLABE").fill(CLABE);
   await d.getByLabel("La cuenta es mía").check();
@@ -103,8 +116,7 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await s.getByLabel("Zona").fill("Narvarte");
   await s.getByLabel("Precio por ver tu contacto").fill("10");
   await s.getByRole("button", { name: "Publicar" }).click();
-  await activate(s);
-  await s.getByRole("button", { name: "Publicar" }).click();
+  await activate(s); // publishes by itself once active
   await expect(s.getByText("Es tu publicación")).toBeVisible();
 
   await b.goto("/mercado");
@@ -112,10 +124,11 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await b.getByRole("link", { name: /Mecánico de bicicletas/ }).click();
   await b.getByRole("button", { name: /Ver contacto por/ }).click();
   await b.getByRole("button", { name: /Pagar .* con CoDi/ }).click();
-  await activate(b);
-  await b.getByRole("button", { name: /Pagar .* con CoDi/ }).click();
+  const key = await saveKey(b);
+  await activate(b); // goes on to the contact's QR by itself
   await b.getByRole("button", { name: "Simular pago" }).click();
-  await expect(b.getByText("Pago confirmado. Esperando al vendedor")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByText("Pago CoDi confirmado")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByText("Esperando al vendedor", { exact: true })).toBeVisible();
 
   await s.goto("/actividad");
   await s.getByRole("button", { name: "Compartir mi contacto" }).click();
@@ -125,11 +138,17 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   const sent = s.waitForRequest((r) => r.url().endsWith("/authorize"));
   await d.getByRole("button", { name: "Cifrar y enviar" }).click();
   const body = (await sent).postData()!;
-  expect(body).not.toContain("1234");
+  // Not "1234" alone: random hex contains it now and then.
+  for (const plain of ["55 1234 5678", "5512345678", Buffer.from("1234 5678").toString("hex")]) expect(body).not.toContain(plain);
   expect(JSON.parse(body).envelope.v).toBe(2);
   await expect(s.getByText("Contacto compartido")).toBeVisible();
 
+  // The contact opens in the same window, and later from the listing without paying again.
+  await expect(b.getByText("55 1234 5678")).toBeVisible({ timeout: 15_000 });
   await b.reload();
+  await b.getByRole("button", { name: "Ver el contacto que ya pediste" }).click();
+  await expect(b.getByText("55 1234 5678")).toBeVisible();
+  await b.getByRole("link", { name: "Ver mis contactos en Avisos" }).click();
   await b.getByRole("button", { name: "Ver contacto" }).click();
   await expect(b.getByText("55 1234 5678")).toBeVisible();
   await b.getByRole("button", { name: "Calificar" }).click();
@@ -139,6 +158,17 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await b.goto("/mercado");
   await b.getByRole("link", { name: /Mecánico de bicicletas/ }).click();
   await expect(b.getByText("5.0 de 5")).toBeVisible();
+
+  // Another browser with only the saved file gets the account and the paid contact back.
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/perfil");
+  await other.getByRole("button", { name: "Recuperar otra cuenta" }).click();
+  await other.getByLabel("Archivo respaldo-koy.txt").setInputFiles(key);
+  await other.getByRole("button", { name: "Recuperar", exact: true }).click();
+  await expect(other.getByRole("dialog")).toBeHidden();
+  await other.goto("/actividad");
+  await other.getByRole("button", { name: "Ver contacto" }).click();
+  await expect(other.getByText("55 1234 5678")).toBeVisible();
 });
 
 test("escanear un producto nuevo abre su formulario y lo deja abierto", async ({ page }) => {

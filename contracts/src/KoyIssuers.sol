@@ -37,9 +37,8 @@ abstract contract KoyIssuers is EIP712, Ownable2Step, Pausable {
     }
 
     /// @dev The EIP-712 domain binds every signature to this chain and contract.
-    function _checkIssuer(address issuer, bytes32 structHash, bytes calldata signature) internal view {
-        if (!isIssuer[issuer] || !SignatureChecker.isValidSignatureNow(issuer, _hashTypedDataV4(structHash), signature))
-        {
+    function _checkSignature(address issuer, bytes32 structHash, bytes calldata signature) internal view {
+        if (!SignatureChecker.isValidSignatureNow(issuer, _hashTypedDataV4(structHash), signature)) {
             revert NotIssuer(issuer);
         }
     }

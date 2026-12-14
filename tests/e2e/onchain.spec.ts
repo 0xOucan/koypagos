@@ -27,7 +27,7 @@ test("respaldo anónimo con prueba ZK, del navegador al contrato", async ({ page
   // Same person, same place: the nullifier blocks it.
   await vote.click();
   await expect(page.getByText("Ya respaldaste este lugar")).toBeVisible({ timeout: 60_000 });
-  expect(Number(cast("block-number"))).toBeGreaterThan(0);
-  const logs = JSON.parse(cast("logs", "--json", "--address", process.env.MEMBERS_ADDRESS!, "--from-block", String(Number(cast("block-number")) - 20)));
-  expect(logs.length).toBeGreaterThanOrEqual(2); // member added + endorsement
+  // Read it back from the contracts, not from our API.
+  const group = cast("call", process.env.MEMBERS_ADDRESS!, "groupId()(uint256)").split(" ")[0]!;
+  expect(cast("call", "0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245", "getMerkleTreeSize(uint256)(uint256)", group)).toBe("1");
 });

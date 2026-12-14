@@ -124,18 +124,54 @@ contract KoyAttestationsTest is Signs {
         assertEq(k.issuerOf(a.uid), vm.addr(newKey));
     }
 
-    function test_revocationKeepsTheFactVisible() public {
+    function test_revocationNeedsTheOriginalFactAndUpdatesTheProfile() public {
         K.Attestation memory a = sample();
+        bytes memory sig = signed(a);
         vm.prank(issuer);
         vm.expectRevert(abi.encodeWithSelector(K.UnknownAttestation.selector, a.uid));
-        k.revoke(a.uid);
-        k.attest(a, issuer, signed(a));
+        k.revoke(a, sig);
+        k.attest(a, issuer, sig);
         vm.expectRevert(abi.encodeWithSelector(KoyIssuers.NotIssuer.selector, address(this)));
-        k.revoke(a.uid);
+        k.revoke(a, sig);
+        // Another subject cannot lose a fact that was never theirs.
+        K.Attestation memory wrong = sample();
+        wrong.subject = keccak256("victim");
         vm.prank(issuer);
-        k.revoke(a.uid);
+        vm.expectRevert(abi.encodeWithSelector(KoyIssuers.NotIssuer.selector, issuer));
+        k.revoke(wrong, sig);
+        // A retired issuer's facts can still be corrected.
+        vm.startPrank(owner);
+        k.setIssuer(issuer, false);
+        k.revoke(a, sig);
+        vm.expectRevert(abi.encodeWithSelector(K.AlreadyRevoked.selector, a.uid));
+        k.revoke(a, sig);
+        vm.stopPrank();
         assertTrue(k.isRevoked(a.uid));
         assertEq(k.issuerOf(a.uid), issuer);
+        assertEq(k.countsOf(a.subject)[uint8(a.kind)], 0);
+    }
+
+    /// The packed slot must match a plain count for any order of facts and revocations.
+    function testFuzz_countersMatchAnIndependentCount(uint8[24] calldata kinds, uint24 revokeMask) public {
+        uint32[6] memory expected;
+        for (uint256 i; i < kinds.length; ++i) {
+            uint8 kind = kinds[i] % 6;
+            K.Attestation memory a =
+                K.Attestation(bytes32(i + 1), keccak256("subject"), K.Kind(kind), uint64(block.timestamp));
+            bytes memory sig = signed(a);
+            k.attest(a, issuer, sig);
+            if ((revokeMask >> i) & 1 == 1) {
+                vm.prank(issuer);
+                k.revoke(a, sig);
+            } else {
+                expected[kind]++;
+            }
+        }
+        uint32[6] memory got = k.countsOf(keccak256("subject"));
+        for (uint256 i; i < 6; ++i) {
+            assertEq(got[i], expected[i]);
+        }
+        assertEq(k.countsOf(keccak256("someone else"))[0], 0);
     }
 
     function testFuzz_clockSkewBoundary(uint64 ahead) public {

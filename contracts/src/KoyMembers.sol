@@ -37,7 +37,8 @@ contract KoyMembers is KoyIssuers {
         whenNotPaused
     {
         if (isRegistered[memberKey]) revert AlreadyRegistered(memberKey);
-        _checkIssuer(issuer, keccak256(abi.encode(TYPEHASH, memberKey, commitment)), signature);
+        if (!isIssuer[issuer]) revert NotIssuer(issuer);
+        _checkSignature(issuer, keccak256(abi.encode(TYPEHASH, memberKey, commitment)), signature);
         isRegistered[memberKey] = true;
         emit MemberAdded(commitment);
         semaphore.addMember(groupId, commitment);

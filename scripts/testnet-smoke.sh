@@ -30,6 +30,24 @@ podman run -d --pod koy-smoke --name koy-smoke-api --read-only --cap-drop ALL -e
 scripts/fetch-zk-artifacts.sh; pnpm --filter @koy/web build >/dev/null
 (cd apps/web && exec node_modules/.bin/vite preview >/dev/null) & WEB=$!
 for u in http://localhost:8090/readyz http://localhost:8080/readyz http://localhost:4173; do curl -sf --retry 40 --retry-delay 1 --retry-all-errors -o /dev/null "$u"; done
-BEFORE=$(cast block-number --rpc-url "$RPC")
-pnpm exec playwright test tests/e2e/onchain.spec.ts
-for c in $ATTESTATION_REGISTRY_ADDRESS $MEMBERS_ADDRESS; do echo "== $c"; cast logs --json --address "$c" --from-block "$BEFORE" --rpc-url "$RPC" | python3 -I -c 'import json,sys; [print(int(l["blockNumber"],16), l["transactionHash"]) for l in json.load(sys.stdin)]'; done
+pnpm exec playwright test tests/e2e/onchain.spec.ts tests/e2e/koy.spec.ts -g "respaldo|ver un contacto"
+echo "waiting for the reputation facts"
+for _ in $(seq 60); do [ "$(podman exec koy-smoke-db psql -U koy -qAt -c "SELECT count(*) FILTER (WHERE relay_status='CONFIRMED') >= 2 FROM reputation_events")" = t ] && break; sleep 2; done
+podman exec koy-smoke-db psql -U koy -qAt -c "SELECT kind, relay_status, tx_hash FROM reputation_events"
+podman exec koy-smoke-db psql -U koy -qAt -c "SELECT 'member', relay_status, tx_hash FROM members UNION ALL SELECT 'endorsement', relay_status, tx_hash FROM endorsements"
+# The profile counters in contract state must match the database.
+OK=1
+for a in $(podman exec koy-smoke-db psql -U koy -qAt -c "SELECT DISTINCT subject_id FROM reputation_events WHERE relay_status='CONFIRMED'"); do
+  R=$(curl -sf "http://localhost:8080/v1/reputation/$a")
+  SUBJECT=$(python3 -I -c 'import json,sys; s=json.loads(sys.argv[1])["subject"]; print("0x"+s.removeprefix("0x"))' "$R")
+  CHAIN=$(cast call "$ATTESTATION_REGISTRY_ADDRESS" 'countsOf(bytes32)(uint32[6])' "$SUBJECT" --rpc-url "$RPC")
+  python3 -I - "$R" "$CHAIN" <<'PY' || OK=0
+import json, sys
+kinds = ["CONTACT_REVEALED", "REFUND_CONFIRMED", "UNRESOLVED_REQUEST", "GOODS_COMPLETED", "SERVICE_COMPLETED", "REVIEW_RECEIVED"]
+db = [json.loads(sys.argv[1])["counts"].get(k, 0) for k in kinds]
+chain = json.loads(sys.argv[2])
+print("profile counters: database", db, "contract", chain, "OK" if db == chain else "MISMATCH")
+sys.exit(db != chain)
+PY
+done
+[ $OK = 1 ]

@@ -82,8 +82,8 @@ async fn deliver(cfg: &Config, http: &reqwest::Client, body: String) -> Delivery
 pub async fn relay(db: &PgPool, cfg: &Config, http: &reqwest::Client) -> sqlx::Result<()> {
     let (Some(attester), Some(_)) = (&cfg.attester, &cfg.relayer) else { return Ok(()) };
     let facts: Vec<(String, String, String, i64)> = sqlx::query_as(
-        "SELECT uid, subject_id, kind, created_at FROM reputation_events WHERE relay_status IN ('QUEUED','SENT') AND next_try_at <= $1 ORDER BY created_at LIMIT 20",
-    ).bind(util::now()).fetch_all(db).await?;
+        "SELECT uid, subject_id, kind, created_at FROM reputation_events WHERE relay_status IN ('QUEUED','SENT') AND next_try_at <= $1 AND mode=$2 ORDER BY created_at LIMIT 20",
+    ).bind(util::now()).bind(cfg.provider.mode()).fetch_all(db).await?;
     for (uid, subject, kind, at) in facts {
         let subject = cfg.commitment("subject", &subject);
         let k = KINDS.iter().position(|x| *x == kind).unwrap_or(0) as u8;

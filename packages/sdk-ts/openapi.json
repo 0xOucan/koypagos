@@ -2693,7 +2693,7 @@
           },
           "counts": {
             "type": "object",
-            "description": "Count per fact. Buying a contact is never counted as a completed job.",
+            "description": "Count per fact, only from the current mode: simulated payments never add to real reputation. Buying a contact is never counted as a completed job.",
             "additionalProperties": {
               "type": "integer",
               "format": "int64"
@@ -2720,7 +2720,7 @@
           },
           "subject": {
             "type": "string",
-            "description": "Pseudonymous subject used onchain (keyed hash, not reversible by observers)"
+            "description": "Pseudonymous subject used onchain (keyed hash, not reversible by observers).\n`countsOf(subject)` on the registry returns the same counters without trusting this API."
           }
         }
       },

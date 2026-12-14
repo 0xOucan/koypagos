@@ -8,9 +8,10 @@ use utoipa::ToSchema;
 #[serde(rename_all = "camelCase")]
 pub struct Reputation {
     pub account_id: String,
-    /// Pseudonymous subject used onchain (keyed hash, not reversible by observers)
+    /// Pseudonymous subject used onchain (keyed hash, not reversible by observers).
+    /// `countsOf(subject)` on the registry returns the same counters without trusting this API.
     pub subject: String,
-    /// Count per fact. Buying a contact is never counted as a completed job.
+    /// Count per fact, only from the current mode: simulated payments never add to real reputation. Buying a contact is never counted as a completed job.
     pub counts: BTreeMap<String, i64>,
     pub reviews: i64,
     pub average_rating: Option<f64>,
@@ -28,7 +29,7 @@ pub struct Fact { pub uid: String, pub kind: String, pub mode: String, pub creat
 #[utoipa::path(get, path = "/reputation/{account_id}", tag = "reputation", params(("account_id" = String, Path)), responses((status = 200, body = Reputation), (status = 404, body = ErrorBody)))]
 pub async fn get(State(app): State<App>, Path(account): Path<String>) -> ApiResult<Json<Reputation>> {
     sqlx::query("SELECT 1 FROM accounts WHERE id=$1").bind(&account).fetch_optional(&app.db).await?.ok_or_else(ApiError::not_found)?;
-    let counts: Vec<(String, i64)> = sqlx::query_as("SELECT kind, COUNT(*) FROM reputation_events WHERE subject_id=$1 GROUP BY kind").bind(&account).fetch_all(&app.db).await?;
+    let counts: Vec<(String, i64)> = sqlx::query_as("SELECT kind, COUNT(*) FROM reputation_events WHERE subject_id=$1 AND mode=$2 GROUP BY kind").bind(&account).bind(app.cfg.provider.mode()).fetch_all(&app.db).await?;
     let (reviews, average_rating): (i64, Option<f64>) = sqlx::query_as("SELECT COUNT(*), AVG(rating)::float8 FROM reviews WHERE subject_id=$1").bind(&account).fetch_one(&app.db).await?;
     let recent_reviews = sqlx::query_as("SELECT rating,comment,event_kind,created_at FROM reviews WHERE subject_id=$1 ORDER BY created_at DESC LIMIT 20").bind(&account).fetch_all(&app.db).await?;
     let events = sqlx::query_as("SELECT uid,kind,mode,created_at,relay_status,tx_hash FROM reputation_events WHERE subject_id=$1 ORDER BY created_at DESC LIMIT 50").bind(&account).fetch_all(&app.db).await?;

@@ -875,7 +875,7 @@ export interface components {
             accountId: string;
             /** Format: double */
             averageRating?: number | null;
-            /** @description Count per fact. Buying a contact is never counted as a completed job. */
+            /** @description Count per fact, only from the current mode: simulated payments never add to real reputation. Buying a contact is never counted as a completed job. */
             counts: {
                 [key: string]: number;
             };
@@ -883,7 +883,10 @@ export interface components {
             recentReviews: components["schemas"]["Review"][];
             /** Format: int64 */
             reviews: number;
-            /** @description Pseudonymous subject used onchain (keyed hash, not reversible by observers) */
+            /**
+             * @description Pseudonymous subject used onchain (keyed hash, not reversible by observers).
+             *     `countsOf(subject)` on the registry returns the same counters without trusting this API.
+             */
             subject: string;
         };
         Reveal: {

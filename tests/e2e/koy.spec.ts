@@ -137,7 +137,8 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await d.getByLabel("Es un dato mío").check();
   const sent = s.waitForRequest((r) => r.url().endsWith("/authorize"));
   await d.getByRole("button", { name: "Cifrar y enviar" }).click();
-  expect((await sent).postData()).not.toContain("1234");
+  // Not "1234" alone: random hex contains it now and then.
+  for (const plain of ["55 1234 5678", "5512345678", Buffer.from("1234 5678").toString("hex")]) expect((await sent).postData()).not.toContain(plain);
   await expect(s.getByText("Contacto compartido")).toBeVisible();
 
   // The contact opens in the same window, and later from the listing without paying again.

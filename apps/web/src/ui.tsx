@@ -106,6 +106,8 @@ export function Empty({ title, children, action }: { title: string; children?: R
   return <div className="grid justify-items-start gap-3 rounded-3xl border-2 border-dashed border-line p-6"><h2 className="text-xl">{title}</h2>{children && <p className="text-soft">{children}</p>}{action}</div>;
 }
 
+/** Resolves once a closed sheet has left the history. A sheet that replaces it must wait, or that step back would close it too. */
+let unwinding: Promise<void> = Promise.resolve();
 export function Sheet({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -114,11 +116,15 @@ export function Sheet({ title, onClose, children }: { title: string; onClose(): 
   useEffect(() => { close.current = onClose; });
   // Android's Back button walks the history, so an open sheet is one step in it.
   useEffect(() => {
+    let live = true, pushed = false;
     const mine = () => (history.state as { sheet?: string } | null)?.sheet === id;
-    const pushed = setTimeout(() => history.pushState({ ...history.state, sheet: id }, ""));
-    const onPop = () => { if (!mine()) close.current(); };
+    void unwinding.then(() => { if (live) { history.pushState({ ...history.state, sheet: id }, ""); pushed = true; } });
+    const onPop = () => { if (pushed && !mine()) close.current(); };
     addEventListener("popstate", onPop);
-    return () => { clearTimeout(pushed); removeEventListener("popstate", onPop); if (mine()) history.back(); };
+    return () => {
+      live = false; removeEventListener("popstate", onPop);
+      if (mine()) unwinding = new Promise((done) => { addEventListener("popstate", () => done(), { once: true }); history.back(); });
+    };
   }, [id]);
   return createPortal(
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} className="w-[min(34rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl bg-page p-5">

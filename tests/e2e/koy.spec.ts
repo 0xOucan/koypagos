@@ -139,6 +139,32 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await expect(b.getByText("5.0 de 5")).toBeVisible();
 });
 
+test("escanear un producto nuevo abre su formulario y lo deja abierto", async ({ page }) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.resolve((window as unknown as { barcode(): MediaStream }).barcode()); });
+  // EAN-13 7501055300075, painted on a canvas that plays the camera.
+  await page.addInitScript(() => Object.assign(window, { barcode: () => {
+    const L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+    const R = L.map((x) => [...x].map((c) => (c === "1" ? "0" : "1")).join("")), G = R.map((x) => [...x].reverse().join(""));
+    const code = "7501055300075", parity = "LGLGLG";
+    const all = "101" + [...parity].map((p, i) => (p === "L" ? L : G)[+code[i + 1]!]).join("") + "01010" + [...code.slice(7)].map((d) => R[+d]).join("") + "101";
+    const c = document.createElement("canvas"); c.width = 640; c.height = 480; const g = c.getContext("2d")!;
+    setInterval(() => { g.fillStyle = "#fff"; g.fillRect(0, 0, 640, 480); g.fillStyle = "#000"; [...all].forEach((b, i) => { if (b === "1") g.fillRect(130 + i * 4, 120, 4, 240); }); }, 50);
+    return c.captureStream(20);
+  } }));
+  await page.goto("/inventario");
+  await page.getByRole("button", { name: "Escanear código" }).click();
+  const d = page.getByRole("dialog", { name: "Producto nuevo" });
+  await expect(d).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await expect(d).toBeVisible();
+  await d.getByText("Más opciones").click();
+  await expect(d.getByLabel("Código de barras")).toHaveValue("7501055300075");
+  await page.waitForFunction(() => history.state?.sheet);
+  await page.goBack();
+  await expect(d).toBeHidden();
+  await expect(page).toHaveURL(/\/inventario$/);
+});
+
 test("Atrás cierra la ventana abierta sin salir de la pantalla", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /^Cobrar/ }).click();

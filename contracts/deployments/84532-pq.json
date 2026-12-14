@@ -1,0 +1,19 @@
+{
+  "chainId": 84532,
+  "network": "Base Sepolia",
+  "status": "experiment, unaudited, not used by the app",
+  "KoyMembersPQ": "0x18a29120D2D3E293331cBbC3c02A834e333a59B5",
+  "KoyMembersVerifier": "0x0E3a609688153442c69F13D4d49660f6370c67e4",
+  "Poseidon2BB24Hasher": "0x5865bee2df0cDC9124a0828E5dd8230183Ad86EE",
+  "owner": "0x4B88263702831821e77A08d7421520cD91b3Ec7B",
+  "issuer": "0xD8025Bd3c2abFd3a638E68d76fd2C58b42F99560",
+  "transactions": {
+    "deploy": [
+      "0x64840a0a5127121bca4e6ea4ab20f157fc0fdf07007f9e53e861cfaa2ed90386",
+      "0xe1ef8999a2126685e7fc9f7ac9edc01948381bf33565ccc35240d9cea30a458f",
+      "0x027f3cd0e9a64be4151644146353d701281fac1e2cde1dd16f32bee3dfc8079b"
+    ],
+    "endorse": "0xbbf4d54ea6cf57d39200b464743a100b5db0c22775e9bb2084a3a50b6e070434",
+    "replayReverted": "0xb94c48fb8c50e570c609737d62081e6ccecba7e90a514df1ef9a9bba23934a3c"
+  }
+}

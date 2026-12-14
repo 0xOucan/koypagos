@@ -60,3 +60,5 @@ forge verify-contract --chain 84532 --verifier sourcify DIRECCION src/KoyMembers
 ```
 
 Despliegue actual: [deployments/84532.json](deployments/84532.json).
+
+`KoyMembersPQ` es un experimento con pruebas poscuánticas, sin auditar y fuera de la app: ver [POSTQUANTUM-MEMBERS.md](../docs/POSTQUANTUM-MEMBERS.md).

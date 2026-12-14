@@ -5,7 +5,7 @@ export NDK_HOME ?= $(ANDROID_HOME)/ndk/27.2.12479018
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
 ENGINE ?= $(shell command -v docker || command -v podman)
 
-.PHONY: help setup db dev test e2e onchain-e2e testnet-smoke lint android-debug android-release contracts-test contracts-deploy-testnet sdk-build site images deploy-app deploy-relayer backup release
+.PHONY: help setup db dev test e2e onchain-e2e testnet-smoke lint android-debug android-release contracts-test pq-test contracts-deploy-testnet sdk-build site images deploy-app deploy-relayer backup release
 help: ## List commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 28
 setup: ## Install dependencies and prover files
@@ -36,6 +36,9 @@ lint: ## Formatting, types and static checks
 	cd contracts && forge fmt --check
 contracts-test: ## Unit and fuzz tests; fork tests run with FORK=1
 	cd contracts && forge test $(if $(FORK),,--no-match-path '*ork*')
+pq-test: ## Post-quantum membership proof: circuit and contracts (minutes)
+	cd crates/koy-members-stark && cargo test --release
+	cd contracts && FOUNDRY_PROFILE=pq forge test
 contracts-deploy-testnet: ## Deploy to Base Sepolia. Needs CONTRACT_OWNER, ATTESTER_ADDRESS, ACCOUNT
 	cd contracts && forge script script/Deploy.s.sol --rpc-url $${EVM_RPC_URL:-https://sepolia.base.org} --account $${ACCOUNT:?keystore name} --broadcast
 sdk-build: ## Regenerate OpenAPI types and build the SDK

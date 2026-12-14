@@ -138,7 +138,7 @@ function ChainCheck({ subject, tx }: { subject: string; tx: string }) {
         <h3 className="text-lg">Según la blockchain</h3>
         <ul>{Object.entries({ ...facts, REVIEW_RECEIVED: ["opinión recibida", "opiniones recibidas"] }).map(([k, t]) => <li key={k}>{counts[k]} {t[counts[k] === 1 ? 0 : 1]}</li>)}</ul>
         <p className="text-soft">Tu dispositivo lo leyó directo de Base Sepolia, una red de pruebas. Para repetirlo tú, usa la función countsOf con este código:</p>
-        <code className="break-all rounded-xl border-2 border-line p-3 text-sm select-all">{subject}</code>
+        <code className="break-all rounded-xl border-2 border-line p-3 text-sm select-all">0x{subject.replace(/^0x/, "")}</code>
         <a className={link} href={`${EXPLORER}/address/${REGISTRY}?tab=read_contract`} target="_blank" rel="noreferrer">Abrir el contrato verificado</a>
       </> : <Button kind="secondary" busy={busy} onClick={() => run(async () => setCounts(await onchainCounts(subject)))}>Comprobar en blockchain</Button>}
       {error && <Note tone="error">{error}</Note>}

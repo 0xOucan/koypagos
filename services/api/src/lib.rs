@@ -43,7 +43,7 @@ pub fn text(s: &str, min: usize, max: usize, field: &str) -> ApiResult<String> {
 }
 
 #[derive(OpenApi)]
-#[openapi(info(title = "KOY API", version = "0.1.0", description = "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.", license(name = "MIT OR Apache-2.0")), servers((url = "/v1")), modifiers(&Bearer))]
+#[openapi(info(title = "KOY API", version = "0.1.0", description = "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.", license(name = "Apache-2.0")), servers((url = "/v1")), modifiers(&Bearer))]
 struct Doc;
 struct Bearer;
 impl Modify for Bearer {

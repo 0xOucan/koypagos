@@ -4,7 +4,7 @@
     "title": "KOY API",
     "description": "Cobros CoDi, mercado local y reputación verificable. Montos en centavos MXN, fechas en segundos Unix (UTC). `mode: demo` nunca mueve dinero.",
     "license": {
-      "name": "MIT OR Apache-2.0"
+      "name": "Apache-2.0"
     },
     "version": "0.1.0"
   },

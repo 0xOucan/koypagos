@@ -76,7 +76,7 @@ Transiciones, permisos y despliegue: [contracts/README.md](contracts/README.md).
 
 ## Licencia
 
-MIT o Apache-2.0, a tu elección. Puntos de encuentro © colaboradores de OpenStreetMap, ODbL.
+[Apache-2.0](LICENSE). Los componentes de terceros conservan la suya; por ejemplo, Semaphore es MIT. Puntos de encuentro © colaboradores de OpenStreetMap, ODbL.
 
 Hecho por [@0xoucan](https://x.com/0xoucan).
 

@@ -16,10 +16,23 @@ async function addProduct(page: Page, name: string, price: string, stock: string
   await d.getByRole("button", { name: "Guardar" }).click();
   await expect(d).toBeHidden();
 }
+/** The guided backup that comes before any action with the account. Returns the saved file. */
+async function saveKey(page: Page) {
+  const d = page.getByRole("dialog", { name: "Primero, guarda tu clave" });
+  await expect(d.getByRole("button", { name: "Continuar" })).toBeDisabled();
+  const file = page.waitForEvent("download");
+  await d.getByRole("button", { name: "Descargar clave" }).click();
+  const path = await (await file).path();
+  await d.getByLabel("Ya guardé mi clave").check();
+  await d.getByRole("button", { name: "Continuar" }).click();
+  await expect(d).toBeHidden();
+  return path;
+}
 async function register(page: Page) {
   await page.goto("/perfil");
   await page.getByRole("button", { name: "Registrar mi cuenta" }).click();
-  const d = page.getByRole("dialog");
+  await saveKey(page);
+  const d = page.getByRole("dialog", { name: "Registrar mi cuenta" });
   await d.getByLabel("Nombre del titular").fill("Tienda Lupita");
   await d.getByLabel("CLABE").fill(CLABE);
   await d.getByLabel("La cuenta es mía").check();
@@ -111,6 +124,7 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await b.getByRole("link", { name: /Mecánico de bicicletas/ }).click();
   await b.getByRole("button", { name: /Ver contacto por/ }).click();
   await b.getByRole("button", { name: /Pagar .* con CoDi/ }).click();
+  const key = await saveKey(b);
   await activate(b); // goes on to the contact's QR by itself
   await b.getByRole("button", { name: "Simular pago" }).click();
   await expect(b.getByText("Pago CoDi confirmado")).toBeVisible({ timeout: 15_000 });
@@ -141,6 +155,17 @@ test("pagar por ver un contacto, cifrado de extremo a extremo", async ({ browser
   await b.goto("/mercado");
   await b.getByRole("link", { name: /Mecánico de bicicletas/ }).click();
   await expect(b.getByText("5.0 de 5")).toBeVisible();
+
+  // Another browser with only the saved file gets the account and the paid contact back.
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/perfil");
+  await other.getByRole("button", { name: "Recuperar otra cuenta" }).click();
+  await other.getByLabel("Archivo respaldo-koy.txt").setInputFiles(key);
+  await other.getByRole("button", { name: "Recuperar", exact: true }).click();
+  await expect(other.getByRole("dialog")).toBeHidden();
+  await other.goto("/actividad");
+  await other.getByRole("button", { name: "Ver contacto" }).click();
+  await expect(other.getByText("55 1234 5678")).toBeVisible();
 });
 
 test("escanear un producto nuevo abre su formulario y lo deja abierto", async ({ page }) => {

@@ -6,6 +6,7 @@
 - Un cobro de prueba en casa, completo, el mismo día.
 - En la tablet, un producto de $0.01 llamado "Pago de prueba". El servidor no acepta cobros CoDi mayores.
 - Activa la grabación de pantalla de la tablet y "No molestar" en los dos aparatos.
+- Guarda la clave de respaldo de la tablet **antes** de grabar: Más, Ajustes, "Guardar mi clave". Nunca la muestres en pantalla mientras grabas.
 - Pide permiso para grabar. Si la persona no quiere salir, graba solo manos y pantalla.
 
 Aclara a la persona que el centavo va a la cuenta de pruebas de Pey, no a su tienda. Lo que compres, págalo aparte en efectivo.
@@ -22,6 +23,8 @@ Aclara a la persona que el centavo va a la cuenta de pruebas de Pey, no a su tie
 Haz dos tomas. La toma continua es la mejor prueba de que el pago es real.
 
 ## Toma 2: el contacto que cuesta un centavo (puede ser en casa)
+
+Se graban dos pantallas a la vez: la tablet (koy.) y el teléfono (Spin). Empieza las dos grabaciones, da una palmada o di "ya" para poder sincronizarlas, y no las detengas hasta ver el contacto. Si Spin no deja grabar su pantalla, graba el teléfono con otra cámara.
 
 1. En la tablet: Mercado, "Tamales por encargo", "Ver contacto por $0.01".
 2. Pagas el QR con Spin.

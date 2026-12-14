@@ -9,6 +9,7 @@ import { EXPLORER, REGISTRY, onchainCounts } from "../lib/chain";
 import { clock, date, money, parseMoney, uid } from "../lib/format";
 import { celebrate } from "../lib/settings";
 import { Button, Check, Choice, Empty, Field, More, Note, Screen, Select, Sheet, TextArea, useAction, useLoad } from "../ui";
+import { useBackedUp } from "./backup";
 import { ChargeView } from "./pay";
 
 export const categories: Record<string, string> = { hogar: "Hogar", ropa: "Ropa", electronica: "Electrónica", bicicletas: "Bicicletas", alimentos: "Alimentos", reparaciones: "Reparaciones", belleza: "Belleza", clases: "Clases", transporte: "Transporte", otros: "Otros" };
@@ -74,14 +75,14 @@ function usePaymentPoll(p: Payment | undefined, on: (p: Payment) => void) {
     return () => clearInterval(t);
   }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
 }
-/** Runs a marketplace action. If activation is required, asks for it and then finishes the action. */
+/** Runs a marketplace action. First the key must be saved; if activation is required, asks for it and then finishes the action. */
 function useGated() {
   const a = useAction();
   const [gate, setGate] = useState<() => Promise<unknown>>();
-  const run = (f: () => Promise<unknown>) => a.run(async () => {
+  const { run, backup } = useBackedUp((f) => a.run(async () => {
     try { await f(); } catch (e) { if (e instanceof KoyApiError && e.code === "enrollment_required") setGate(() => f); else throw e; }
-  });
-  return { ...a, run, sheet: gate && <Activate onClose={() => setGate(undefined)} onActive={() => { setGate(undefined); void run(gate); }} /> };
+  }));
+  return { ...a, run, sheet: backup || (gate && <Activate onClose={() => setGate(undefined)} onActive={() => { setGate(undefined); void run(gate); }} />) };
 }
 
 /** Re-encoding in a canvas drops EXIF and GPS before upload; the server does it again. */
@@ -298,7 +299,7 @@ export function Activity() {
   return (
     <Screen title="Avisos" back="/mas">
       {error && <Note tone="error">No se pudo cargar. Revisa tu internet.</Note>}
-      {(data === null || (data && !data.reveals.length && !data.offers.length)) && <Empty title="Nada por aquí todavía" action={<Link to="/mercado" className="font-semibold text-brand underline underline-offset-4">Ir al mercado</Link>}>Aquí verás tus ofertas y solicitudes de contacto.</Empty>}
+      {(data === null || (data && !data.reveals.length && !data.offers.length)) && <Empty title="Nada por aquí todavía" action={<Link to="/mercado" className="font-semibold text-brand underline underline-offset-4">Ir al mercado</Link>}>Aquí verás tus ofertas y solicitudes de contacto. Si ya tenías una cuenta, <Link to="/perfil" className="underline underline-offset-4">recupérala con tu clave</Link>.</Empty>}
       {data && data.reveals.length > 0 && <section className="grid gap-3"><h2 className="text-xl">Contactos</h2>{data.reveals.map((r) => <RevealCard key={r.id} r={r} me={data.me} reload={reload} />)}</section>}
       {data && data.offers.length > 0 && <section className="grid gap-3"><h2 className="text-xl">Ofertas</h2>{data.offers.map((o) => <OfferCard key={o.id} o={o} me={data.me} reload={reload} />)}</section>}
     </Screen>

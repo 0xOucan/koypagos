@@ -47,5 +47,5 @@ CURP, prueba ZK de pago, reembolsos verificados, SDK de Rust, webhooks salientes
 ## Artefactos
 
 - APK: `release/koy-0.1.0.apk`, arm64, 9.6 MB, sin permisos de ubicación ni contactos.
-  SHA-256 `a26c850fde161275b13d1f7e2bda29c366719077a820f816c06424ff85235678`
+  SHA-256 `0511fbefc6cf6ae2dc8f285ab79b3f0569bf4ee30ab96f61d82ec126c8c47537`
 - Contratos: [contracts/deployments/84532.json](../contracts/deployments/84532.json)

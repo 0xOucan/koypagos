@@ -38,7 +38,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 
 ## Sin probar
 
-- El APK está instalado y abre en una tablet Samsung con Android 16. Faltan el escáner con cámara, la vibración y TalkBack.
+- El APK está instalado y abre en una tablet Samsung con Android 16. El escáner con cámara cerraba la app en la versión optimizada; ya se corrigió y se probó en emulador con cámara virtual. Falta leer un código real en la tablet, la vibración y TalkBack.
 
 ## No está hecho
 
@@ -47,5 +47,5 @@ CURP, prueba ZK de pago, reembolsos verificados, SDK de Rust, webhooks salientes
 ## Artefactos
 
 - APK: `release/koy-0.1.0.apk`, arm64, 9.6 MB, sin permisos de ubicación ni contactos.
-  SHA-256 `0511fbefc6cf6ae2dc8f285ab79b3f0569bf4ee30ab96f61d82ec126c8c47537`
+  SHA-256 `0b225a6d56c792d5e3dd06745ea5b7d88320e912f16d40b6d5dc45517f60efd3`
 - Contratos: [contracts/deployments/84532.json](../contracts/deployments/84532.json)

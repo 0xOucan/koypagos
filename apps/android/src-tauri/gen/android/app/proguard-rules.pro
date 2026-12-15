@@ -18,4 +18,17 @@
 
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
-#-renamesourcefileattribute SourceFile-keep class mx.koy.app.** { *; }
+#-renamesourcefileattribute SourceFile
+
+
+# KOY. The shrinker must not touch code that is loaded by name: the app's own bridge, the Tauri
+# plugins, CameraX and ML Kit. Without these rules the barcode scanner crashes on its first frame.
+-keep class mx.koy.app.** { *; }
+-keep class app.tauri.** { *; }
+-keep class androidx.camera.** { *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google.android.odml.** { *; }
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn com.google.mlkit.**

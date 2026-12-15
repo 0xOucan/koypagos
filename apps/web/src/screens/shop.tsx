@@ -4,6 +4,7 @@ import { clock, date, lineTotal, money, now, parseMoney, parseQuantity, plain, p
 import { Link } from "react-router";
 import { native, pos, type Product, type Sale, type SaleItem } from "../lib/pos";
 import { refreshSale } from "../lib/settle";
+import { normalCode, sameCode } from "../lib/scan";
 import { Button, Check, Choice, Empty, Field, IconButton, More, Note, ScanButton, Screen, Sheet, useAction, useLoad } from "../ui";
 import { PaySheet } from "./pay";
 
@@ -29,8 +30,7 @@ export function Sell() {
     if (p.unit !== "pza" && !line) setEditing(item);
   };
   const byCode = (code: string) => {
-    // UPC-A printed codes may be read with the EAN-13 leading zero.
-    const p = products.find((x) => x.barcode === code || x.barcode === `0${code}` || `0${x.barcode}` === code);
+    const p = products.find((x) => sameCode(x.barcode, code));
     if (p) add(p); else setMissing(code);
   };
 
@@ -123,7 +123,7 @@ export function Inventory() {
   const { data: products, reload } = useLoad(() => pos.products());
   const [editing, setEditing] = useState<Product>();
   const [query, setQuery] = useState("");
-  const scanned = (code: string) => setEditing(products?.find((p) => p.barcode === code) ?? blank(code));
+  const scanned = (code: string) => setEditing(products?.find((p) => sameCode(p.barcode, code)) ?? blank(normalCode(code)));
   return (
     <Screen title="Mis productos" back="/mas" aside={<Button onClick={() => setEditing(blank())}><Plus aria-hidden />Agregar</Button>}>
       <div className="flex items-end gap-3"><Field label="Buscar" type="search" className="flex-1" value={query} onChange={(e) => setQuery(e.target.value)} /><ScanButton onCode={scanned} /></div>
@@ -159,7 +159,7 @@ function ProductSheet({ product, existing, onClose, onDone }: { product: Product
         </div>
         <More open={existing || !!product.barcode}>
         <Choice label="Se vende por" value={p.unit} options={[["pza", "Pieza"], ["kg", "Kilo"], ["l", "Litro"]]} onChange={(unit) => setP({ ...p, unit })} />
-        <div className="flex items-end gap-3"><Field label="Código de barras" className="flex-1" inputMode="numeric" value={p.barcode ?? ""} onChange={(e) => setP({ ...p, barcode: e.target.value || null })} /><ScanButton onCode={(barcode) => setP((x) => ({ ...x, barcode }))} /></div>
+        <div className="flex items-end gap-3"><Field label="Código de barras" className="flex-1" inputMode="numeric" value={p.barcode ?? ""} onChange={(e) => setP({ ...p, barcode: e.target.value || null })} /><ScanButton onCode={(barcode) => setP((x) => ({ ...x, barcode: normalCode(barcode) }))} /></div>
         <Check label="Favorito" hint="Aparece primero al vender" checked={p.favorite} onChange={(e) => setP({ ...p, favorite: e.target.checked })} />
         </More>
         {error && <Note tone="error">{error}</Note>}

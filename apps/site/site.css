@@ -30,3 +30,8 @@ ol li, ul li { margin-bottom: .5rem; max-width: 62ch; }
 footer { border-top: 2px solid var(--line); color: var(--muted); font-size: 1rem; }
 .pey { display: flex; align-items: center; gap: .5rem; } .pey img { height: 1.6rem; display: block; } .pey .pey-dark { display: none; }
 @media (prefers-color-scheme: dark) { .pey .pey-light { display: none; } .pey .pey-dark { display: block; } }
+a.video, iframe.video { position: relative; display: block; width: 100%; max-width: 56rem; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; overflow: hidden; background: #102b29; }
+a.video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a.video .play { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; padding: clamp(.55rem, 1.6vw, .9rem) clamp(1rem, 3vw, 1.6rem); border-radius: 999px; background: var(--lime); color: #102b29; font: 800 clamp(1rem, 2.4vw, 1.35rem)/1 Urbanist, sans-serif; white-space: nowrap; box-shadow: 0 6px 24px #0006; }
+a.video:hover .play, a.video:focus-visible .play { scale: 1.06; }
+.note { font-size: 1rem; color: var(--muted); }

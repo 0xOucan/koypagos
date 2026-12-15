@@ -19,7 +19,7 @@
 # No access log: addresses and payment links are not recorded.
 {$KOY_DOMAIN} {
 	import secure
-	header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.{$KOY_DOMAIN}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+	header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.{$KOY_DOMAIN}; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 	handle /openapi.json {
 		reverse_proxy api:8080
 	}

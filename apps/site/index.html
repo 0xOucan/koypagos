@@ -6,11 +6,11 @@
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header><a class="logo" href="/">koy.</a><nav aria-label="Principal"><a href="/#probar">Probar</a><a href="/#como">Cómo funciona</a><a href="/#confianza">Confianza</a><a href="/#instalar">Instalar</a><a href="/docs/">API</a><a href="/privacidad">Privacidad</a></nav></header>
+<header><a class="logo" href="/">koy.</a><nav aria-label="Principal"><a href="/#probar">Probar</a><a href="/#como">Cómo funciona</a><a href="/#mercado">Mercado</a><a href="/#tienda">Tiendita</a><a href="/#confianza">Confianza</a><a href="/#instalar">Instalar</a><a href="/docs/">API</a><a href="/privacidad">Privacidad</a></nav></header>
 <main>
 <section>
 <h1>El mercado del barrio donde el spam no entra.</h1>
-<p class="lead">Encuentra quien te arregle la bici o vende tus tamales. Ver un contacto cuesta desde un centavo, que se paga con CoDi directo al banco de quien vende.</p>
+<p class="lead">Compra y vende cosas y servicios cerca de ti. Ver un contacto cuesta desde un centavo, que se paga con CoDi directo al banco de quien vende. Y si tienes una tiendita, koy. también es tu caja, aunque no haya internet.</p>
 <p><a class="button" id="web" href="/abrir">Probar en línea</a><a class="button quiet" href="#instalar">Instalar en Android</a></p>
 </section>
 <section aria-labelledby="probar"><h2 id="probar">Pruébalo en vivo, sin instalar nada</h2>
@@ -30,14 +30,21 @@
 </dl>
 <p>Los registros no llevan nombres, teléfonos ni dinero, y los pagos van por CoDi, en pesos. Si koy. anula uno por error, la anulación también queda a la vista. Muestran lo que koy. firmó y cuándo; no garantizan que alguien sea honesto. Esta versión usa Base Sepolia, una red de pruebas que todavía no es poscuántica, y no tiene auditoría externa.</p>
 <p><a class="button quiet" href="https://base-sepolia.blockscout.com/address/0x7711E2eF67f47291a0A98e8Db9b35C74a3F758d7?tab=read_contract">Ver el contrato verificado</a><a class="button quiet" href="https://github.com/0xOucan/koypagos/blob/main/docs/POSTQUANTUM.md">Qué es poscuántico y qué no</a></p></section>
-<section aria-labelledby="que"><h2 id="que">Lo que puedes hacer</h2>
+<section aria-labelledby="mercado"><h2 id="mercado">Un mercado de cosas y servicios del barrio</h2>
+<p>Vende una bici usada o ofrece tus tamales, clases o arreglos a domicilio. Publicar es gratis. Tú decides cuánto cuesta ver tu contacto, desde un centavo, o si lo compartes gratis. Durante la prueba solo cobran las cuentas de koy.</p>
 <dl>
-<div><dt>Comprar y ofrecer cerca</dt><dd>Publica cosas o servicios con foto. Tú decides cuánto cuesta ver tu contacto, o lo compartes gratis.</dd></div>
-<div><dt>Saber con quién tratas</dt><dd>Opiniones de personas que sí pidieron el contacto, historial comprobable en blockchain y lugares públicos para verse.</dd></div>
-<div><dt>Vender sin internet</dt><dd>Productos, existencias, ventas en efectivo y corte de caja se guardan en tu teléfono.</dd></div>
-<div><dt>Cobrar con CoDi</dt><dd>Muestras un código QR y tu cliente paga desde la app de su banco. El dinero llega a tu cuenta, nunca a la nuestra.</dd></div>
-<div><dt>Escanear productos</dt><dd>Usa la cámara o un lector USB para buscar y agregar.</dd></div>
-<div><dt>Leer sin esfuerzo</dt><dd>Botones grandes, alto contraste, letra grande y soporte para lectores de pantalla.</dd></div>
+<div><dt>Si buscas</dt><dd>Encuentra cosas y servicios cerca, con foto, precio y zona, nunca la dirección exacta. Pagas con CoDi solo cuando quieres el contacto, y te llega cifrado para ti.</dd></div>
+<div><dt>Si vendes</dt><dd>Tu teléfono no queda expuesto en el anuncio. Te escribe quien de verdad le interesa, porque pagó por contactarte, y el dinero llega directo a tu cuenta de banco.</dd></div>
+<div><dt>Si algo sale mal</dt><dd>Quien cobra un contacto y no contesta en 48 horas queda marcado en su reputación. Las opiniones son solo de personas que sí pidieron el contacto.</dd></div>
+<div><dt>Para verse en persona</dt><dd>Una lista de parques y plazas públicas de Ciudad de México para entregar de día.</dd></div>
+</dl></section>
+<section aria-labelledby="tienda"><h2 id="tienda">La caja de tu tiendita, sin complicaciones</h2>
+<p>Pensada para personas mayores: letra grande, botones grandes y pocas pantallas. Funciona sin internet y todo se guarda en tu teléfono o tablet.</p>
+<dl>
+<div><dt>Tu inventario con la cámara</dt><dd>Escanea el código de barras de un producto para darlo de alta, o escríbelo a mano. Ves cuántos te quedan de cada uno.</dd></div>
+<div><dt>Vender en segundos</dt><dd>Escanea o toca el producto, y koy. suma la cuenta, calcula el cambio y descuenta del inventario.</dd></div>
+<div><dt>Cobrar con CoDi</dt><dd>Muestras un QR y tu cliente paga desde la app de su banco. El dinero llega a tu cuenta, nunca a la nuestra, y koy. no cobra comisión.</dd></div>
+<div><dt>Corte de caja</dt><dd>Al final del día ves cuánto vendiste en efectivo y cuánto con CoDi.</dd></div>
 </dl></section>
 <section aria-labelledby="instalar"><h2 id="instalar">Instalar en Android</h2>
 <p class="notice">Versión de prueba 0.1.0. Los cobros CoDi son con dinero real, de $0.01 como máximo: van a la cuenta de pruebas que publica Pey y no se devuelven. Por ahora solo cobran las cuentas de koy. Todavía no tiene una auditoría de seguridad externa.</p>
@@ -46,7 +53,7 @@
 <p>Requiere Android 8 o más reciente, de 64 bits.</p></section>
 <section aria-labelledby="api"><h2 id="api">Para quien desarrolla</h2>
 <p>Crea tu llave en Ajustes, Opciones avanzadas. Los montos van en centavos.</p>
-<pre><code>curl https://api.TU-SERVIDOR/v1/payments \
+<pre tabindex="0" aria-label="Ejemplo de llamada a la API"><code>curl https://api.TU-SERVIDOR/v1/payments \
   -H "Authorization: Bearer $KOY_API_KEY" \
   -H "Idempotency-Key: pedido-1042" \
   -H "Content-Type: application/json" \

@@ -33,6 +33,10 @@ Se graban dos pantallas a la vez: la tablet (koy.) y el teléfono (Spin). Empiez
 3. Se abre el aviso con el contacto (es ficticio y lo dice).
 4. En la tablet, en la reputación del vendedor, toca "Comprobar en blockchain" y luego "Ver el último registro". Necesitas el APK nuevo, instalado encima del anterior, sin desinstalar.
 
+## Toma 4: la caja de la tiendita (15 segundos)
+
+En la tablet: Mis productos, "Agregar", escanea un producto real, ponle precio y guárdalo. Luego Vender, escanéalo y cobra en efectivo. **Voz:** "Y si tienes una tiendita, koy. es tu caja: escaneas, vende sin internet y lleva tu inventario. Letra grande, pensada para nuestros abuelitos."
+
 ## Toma 3: apoyos
 
 - Comprobante en Spin: monto, fecha y hora.
@@ -55,4 +59,5 @@ Se graban dos pantallas a la vez: la tablet (koy.) y el teléfono (Spin). Empiez
 | 1:10 a 1:25 | Pantalla de la tablet y comprobante tapado | "La API de Pey crea el QR y confirma el pago" |
 | 1:25 a 2:10 | Toma 2 | "El número viaja cifrado. koy. no puede leerlo" |
 | 2:10 a 2:30 | "Comprobar en blockchain" y el contrato verificado | "Si cobra y no contesta, queda en su reputación. Nadie la puede borrar: está en blockchain, con firmas hechas para resistir incluso a computadoras cuánticas" |
-| 2:30 a 2:45 | Logo y dirección | "koypagos.xyz. Pruébalo sin instalar nada" |
+| 2:30 a 2:45 | Toma 4 | "Escaneas, vende sin internet y lleva tu inventario" |
+| 2:45 a 2:55 | Logo y dirección | "koypagos.xyz. Pruébalo sin instalar nada" |

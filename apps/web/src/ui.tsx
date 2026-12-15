@@ -193,16 +193,19 @@ function Scanner({ onDone }: { onDone(code: string | null): void }) {
     let live = true;
     const s = native ? scanNative() : scanVideo(video.current!);
     scan.current = s;
-    s.result.then((c) => live && done.current(c), (e) => live && setError((e as Error).message));
+    // The plugin rejects with plain strings or objects, not always with an Error.
+    s.result.then((c) => live && done.current(c), (e) => live && setError(typeof e === "string" && e ? e : e instanceof Error && e.message ? e.message : "No se pudo usar la cámara. Intenta de nuevo"));
     return () => { live = false; s.cancel(); };
   }, []);
   if (native && !error) {
     return createPortal(
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-between p-8">
+      <div className="visible fixed inset-0 z-50 flex flex-col items-center justify-between p-8">
         <p role="status" className="mt-6 rounded-2xl bg-[#102b29] px-5 py-3 text-lg font-semibold text-white">Apunta al código de barras</p>
         <div aria-hidden className="h-40 w-full max-w-sm rounded-3xl border-4 border-lime" />
         <Button className="w-full" onClick={() => scan.current?.cancel()}>Cancelar</Button>
-      </div>, document.body);
+      </div>,
+      // Inside the topmost open window: everything outside it is inert, so the button would not answer.
+      [...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body);
   }
   return (
     <Sheet title="Escanear código" onClose={() => onDone(null)}>

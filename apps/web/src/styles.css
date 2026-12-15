@@ -52,6 +52,7 @@
   dialog::backdrop { background: rgb(8 24 22 / 0.6); }
   /* The native camera renders behind the WebView while scanning. */
   html.scanning, html.scanning body { background: transparent; }
-  html.scanning #root { visibility: hidden; }
+  html.scanning #root, html.scanning dialog { visibility: hidden; }
+  html.scanning dialog::backdrop { background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

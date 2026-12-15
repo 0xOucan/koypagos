@@ -11,7 +11,7 @@ Actualizado el 14 de diciembre de 2026. Cada "sí" viene de una ejecución, no d
 | Contratos | 21 pasan, con firmas SLH-DSA y pruebas STARK reales y los 28 vectores de NIST. Circuito: 21. Los contratos están en Base Sepolia, verificados en Blockscout |
 | Slither | Sin hallazgos de gravedad alta ni media en los contratos propios; quedan avisos por el uso de ensamblador, la hora del bloque y una llamada de bajo nivel. No es una auditoría |
 | `make e2e` | 7 pasan: venta sin internet, alta de producto con escáner, cobro y recuperación, contacto pagado y cifrado, botón Atrás, WCAG AA automático en claro y oscuro |
-| `tests/android/smoke.py` | 4 pasan en emulador Android 14 con el APK de producción x86_64 |
+| `KOY_WIPE_DEVICE=yes tests/android/smoke.py` (borra los datos de la app: solo en emulador) | 4 pasan en emulador Android 14 con el APK de producción x86_64 |
 | `make testnet-smoke` | Pasa contra Base Sepolia real con contenedores Podman. Los contadores del perfil coinciden entre base y contrato |
 | CI en GitHub | Pasa completo |
 | `scripts/examples-test.sh` | Los 5 ejemplos terminan |
